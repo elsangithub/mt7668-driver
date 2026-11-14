@@ -1,0 +1,103 @@
+--- /root/mt7668-driver/dtb/amlogic/meson-g12a-b860h-v5-v1.dts	2026-11-14 10:43:53.124131088 +0900
++++ /tmp/meson-g12a-b860h-v5-v2-rev1.dts	2026-11-14 13:04:49.450632930 +0900
+@@ -15,6 +15,16 @@
+ 		ethernet0 = "/soc/ethernet@ff3f0000";
+ 	};
+ 
++	gpio-keys {
++		compatible = "gpio-keys";
++
++		key-power {
++			label = "power";
++			linux,code = <0x74>;
++			gpios = <0xf1 0x03 0x01>;
++		};
++	};
++
+ 	chosen {
+ 		#address-cells = <0x02>;
+ 		#size-cells = <0x02>;
+@@ -3083,8 +3093,8 @@
+ 			trips {
+ 
+ 				cpu-passive {
+-					temperature = <0x14c08>;
+-					hysteresis = <0x7d0>;
++					temperature = <0x11170>;
++					hysteresis = <0x1388>;
+ 					type = "passive";
+ 					phandle = <0x39>;
+ 				};
+@@ -3304,6 +3314,21 @@
+ 		opp-shared;
+ 		phandle = <0x43>;
+ 
++		opp-250000000 {
++			opp-hz = <0x00 0xee6b280>;
++			opp-microvolt = <0xb2778>;
++		};
++
++		opp-500000000 {
++			opp-hz = <0x00 0x1dcd6500>;
++			opp-microvolt = <0xb2778>;
++		};
++
++		opp-667000000 {
++			opp-hz = <0x00 0x27c19cc0>;
++			opp-microvolt = <0xb2778>;
++		};
++
+ 		opp-1000000000 {
+ 			opp-hz = <0x00 0x3b9aca00>;
+ 			opp-microvolt = <0xb2778>;
+@@ -3312,27 +3337,27 @@
+ 
+ 		opp-1200000000 {
+ 			opp-hz = <0x00 0x47868c00>;
+-			opp-microvolt = <0xb2778>;
++			opp-microvolt = <0xb9ca8>;
+ 		};
+ 
+ 		opp-1398000000 {
+ 			opp-hz = <0x00 0x5353c980>;
+-			opp-microvolt = <0xb9ca8>;
++			opp-microvolt = <0xc11d8>;
+ 		};
+ 
+ 		opp-1512000000 {
+ 			opp-hz = <0x00 0x5a1f4a00>;
+-			opp-microvolt = <0xc11d8>;
++			opp-microvolt = <0xcae18>;
+ 		};
+ 
+ 		opp-1608000000 {
+ 			opp-hz = <0x00 0x5fd82200>;
+-			opp-microvolt = <0xcae18>;
++			opp-microvolt = <0xd4a58>;
+ 		};
+ 
+ 		opp-1704000000 {
+ 			opp-hz = <0x00 0x6590fa00>;
+-			opp-microvolt = <0xd2348>;
++			opp-microvolt = <0xe0da8>;
+ 		};
+ 
+ 		opp-1800000000 {
+@@ -3374,7 +3399,7 @@
+ 
+ 	sdio-pwrseq {
+ 		compatible = "mmc-pwrseq-simple";
+-		reset-gpios = <0x2c 0x47 0x01>;
++		reset-gpios = <0x2c 0x48 0x01>;
+ 		clocks = <0x46>;
+ 		clock-names = "ext_clock";
+ 		phandle = <0x27>;
+@@ -3476,7 +3501,7 @@
+ 		regulator-max-microvolt = <0xf9830>;
+ 		pwm-supply = <0x48>;
+ 		pwms = <0x49 0x01 0x4e2 0x00>;
+-		pwm-dutycycle-range = <0x64 0x00>;
++		voltage-table = <0xf9830 0x00 0xf6d38 0x03 0xf4628 0x06 0xf1f18 0x0a 0xef808 0x0d 0xed0f8 0x10 0xea9e8 0x14 0xe82d8 0x17 0xe5bc8 0x1a 0xe34b8 0x1e 0xe0da8 0x21 0xde698 0x24 0xdbf88 0x28 0xd9878 0x2b 0xd7168 0x2e 0xd4a58 0x32 0xd2348 0x35 0xcfc38 0x38 0xcd528 0x3c 0xcae18 0x3f 0xc8708 0x43 0xc5ff8 0x46 0xc38e8 0x49 0xc11d8 0x4c 0xbeac8 0x50 0xbc3b8 0x53 0xb9ca8 0x56 0xb7598 0x5a 0xb4e88 0x5d 0xb2778 0x60 0xb0068 0x64>;
+ 		regulator-boot-on;
+ 		regulator-always-on;
+ 		phandle = <0x44>;

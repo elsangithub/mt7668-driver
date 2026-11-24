@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.0.3] - 2026-11-25
+
+### ⚡ Direct RX Packet Delivery & Elimination of `rx_thread` Starvation
+This release introduces high-performance zero-copy Direct RX packet delivery (`HAL_IS_RX_DIRECT`) to eliminate latency jitter and CPU starvation on modern Linux 6.x kernels, and expands the ZTE B860H V5 device tree suite with vendor Android 9 voltage and thermal trip tables.
+
+### Added
+- **Official ZTE ZXV10 B860H V5 DTB Suite Revision (`v2` & `v2-rev1`)**:
+  - Added `meson-g12a-b860h-v5-v2.dtb` and `meson-g12a-b860h-v5-v2-rev1.dtb` featuring stock Android 9 vendor thermal trip limits and dynamic voltage-scaling tables for optimal SoC stability.
+
+### Fixed
+- **Direct RX Packet Delivery & Elimination of `rx_thread` Starvation (`include/nic/hal.h`)**:
+  - Enabled `HAL_IS_RX_DIRECT(_prAdapter) TRUE` across SDIO and PCIe bus architectures.
+  - Packets read by `hif_thread` from the SDIO bus are now delivered immediately to the Linux network stack (`netif_rx`) under `SPIN_LOCK_RX_DIRECT` without intermediate memory queueing in `rRxQueue`.
+  - Eliminates CPU starvation of `rx_thread` caused by high-priority threaded MMC interrupts (`irq/23-ffe03000.mmc` running at `SCHED_FIFO 50`) on modern Linux kernels (Linux 6.12+), preventing packet backlog stalls, latency spikes, and real-time WebSocket stream disconnects.
+  - Eliminates spinlock contention on `SPIN_LOCK_RX_TO_OS_QUE` and context-switch latency between kernel threads.
+
+---
+
 ## [2.0.2] - 2026-11-10
 
 ### 🚀 Amlogic Warm Reboot Fix, Systemd Shutdown Script & ZTE B860H V5 Support

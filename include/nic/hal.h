@@ -468,7 +468,7 @@ do { \
 
 #define HAL_IS_TX_DIRECT(_prAdapter) FALSE
 
-#define HAL_IS_RX_DIRECT(_prAdapter) FALSE
+#define HAL_IS_RX_DIRECT(_prAdapter) TRUE
 
 #endif
 
@@ -837,7 +837,7 @@ do { \
 
 #define HAL_IS_TX_DIRECT(_prAdapter) FALSE
 
-#define HAL_IS_RX_DIRECT(_prAdapter) FALSE
+#define HAL_IS_RX_DIRECT(_prAdapter) TRUE
 
 #endif
 

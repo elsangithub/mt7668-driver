@@ -33,6 +33,7 @@ fi
 chmod 644 ${BUILD_DIR}/usr/lib/firmware/* 2>/dev/null || true
 chmod 755 ${BUILD_DIR}/usr/lib/udev/mt7668-irq-tune.sh 2>/dev/null || true
 chmod 755 ${BUILD_DIR}/usr/sbin/mt7668-shutdown.sh 2>/dev/null || true
+chmod 755 ${BUILD_DIR}/usr/sbin/mt7668-network-tune.sh 2>/dev/null || true
 
 # 3. Copy Debian package control scripts
 cp -a debian/* ${BUILD_DIR}/DEBIAN/

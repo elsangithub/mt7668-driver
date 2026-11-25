@@ -1,0 +1,13 @@
+[Unit]
+Description=MediaTek MT7668 TCP MSS Clamping and Network Tuning
+After=network-pre.target
+Before=network.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/mt7668-network-tune.sh start
+ExecStop=/usr/sbin/mt7668-network-tune.sh stop
+
+[Install]
+WantedBy=multi-user.target

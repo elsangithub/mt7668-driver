@@ -56,6 +56,7 @@ modprobe wlan_mt7668 2>/dev/null || true
 if [ -d /run/systemd/system ]; then
     systemctl daemon-reload 2>/dev/null || true
     systemctl enable mt7668-shutdown.service 2>/dev/null || true
+    systemctl enable --now mt7668-network-tune.service 2>/dev/null || true
 fi
 
 ip link set wlan0 up 2>/dev/null || true

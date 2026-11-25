@@ -10,6 +10,7 @@ rm -f /etc/modules-load.d/wlan_mt7668.conf
 
 if [ -d /run/systemd/system ]; then
     systemctl disable mt7668-shutdown.service 2>/dev/null || true
+    systemctl disable --now mt7668-network-tune.service 2>/dev/null || true
     systemctl daemon-reload 2>/dev/null || true
 fi
 

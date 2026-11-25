@@ -1662,6 +1662,9 @@ static struct wireless_dev *wlanNetCreate(PVOID pvData, PVOID pvDriverData)
 
 	/* 4 <3.1.2> co-relate with wiphy bi-directionally */
 	prGlueInfo->prDevHandler->mtu = 1408;
+#if (KERNEL_VERSION(4, 10, 0) <= LINUX_VERSION_CODE)
+	prGlueInfo->prDevHandler->max_mtu = 1408;
+#endif
 	prGlueInfo->prDevHandler->ieee80211_ptr = prWdev;
 
 	prWdev->netdev = prGlueInfo->prDevHandler;

@@ -15,8 +15,17 @@ This release introduces high-performance zero-copy Direct RX packet delivery (`H
 ### Added
 - **Official ZTE ZXV10 B860H V5 DTB Suite Revision (`v2` & `v2-rev1`)**:
   - Added `meson-g12a-b860h-v5-v2.dtb` and `meson-g12a-b860h-v5-v2-rev1.dtb` featuring stock Android 9 vendor thermal trip limits and dynamic voltage-scaling tables for optimal SoC stability.
+- **Bundled MTU Black Hole Mitigation & TCPMSS Clamping Service (`mt7668-network-tune`)**:
+  - Added `mt7668-network-tune.sh` and `mt7668-network-tune.service` to automatically apply `TCPMSS --clamp-mss-to-pmtu` across IPv4 (`iptables`) and IPv6 (`ip6tables`) on `FORWARD`, `OUTPUT`, and `POSTROUTING` chains for MT7668 interfaces.
+  - Updated `99-mt7668-throughput.conf` with proactive `net.ipv4.tcp_mtu_probing = 2` and `net.ipv4.tcp_slow_start_after_idle = 0` to eliminate connection stalls and keep WebSocket congestion windows open.
 
 ### Fixed
+- **Hardware-Enforced `max_mtu = 1408` Lock (`gl_init.c`, `gl_p2p.c`, `gl_p2p_cfg80211.c`)**:
+  - Enforced `mtu = 1408` and `max_mtu = 1408` across `wlan0` and AP/P2P (`ap0`/`p2p0`) netdevices, preventing NetworkManager, DHCP, or user-space tools from raising MTU to 1500 and triggering Amlogic SDIO TX FIFO overflows (`WASR = 0x00000002`).
+- **IPv4 vs IPv6 TX Checksum Offload Separation (`os/linux/gl_kal.c`)**:
+  - Fixed `kalQueryTxChksumOffloadParam` so `TX_CS_IP_GEN` is only applied to IPv4 (`ETH_P_IP`) packets, while IPv6 (`ETH_P_IPV6`) packets receive `TX_CS_TCP_UDP_GEN` only.
+- **Low-Latency Firmware Profile Tuning (`system/lib/firmware/wifi.cfg`)**:
+  - Increased `HifTxLoop` (16 → 32) and `OsTxLoop` (8 → 16) to drain TX queues faster, enabled `StbcRx 1` and `StaVHTBfee 1` for stronger reception and beamforming feedback, while keeping `AmsduInAmpduTx 0` and `VhtAmsduInAmpduTx 0` for low-latency small-packet delivery.
 - **Direct RX Packet Delivery & Elimination of `rx_thread` Starvation (`include/nic/hal.h`)**:
   - Enabled `HAL_IS_RX_DIRECT(_prAdapter) TRUE` across SDIO and PCIe bus architectures.
   - Packets read by `hif_thread` from the SDIO bus are now delivered immediately to the Linux network stack (`netif_rx`) under `SPIN_LOCK_RX_DIRECT` without intermediate memory queueing in `rRxQueue`.

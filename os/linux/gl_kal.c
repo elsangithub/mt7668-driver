@@ -582,16 +582,10 @@ VOID kalQueryTxChksumOffloadParam(IN PVOID pvPacket, OUT PUINT_8 pucFlag)
 	ASSERT(pucFlag);
 
 	if (skb->ip_summed == CHECKSUM_PARTIAL) {
-#if DBG
-		/* Kevin: do double check, we can remove this part in Normal Driver.
-		 * Because we register NIC feature with NETIF_F_IP_CSUM for MT5912B MAC, so
-		 * we'll process IP packet only.
-		 */
-		if (skb->protocol != htons(ETH_P_IP)) {
-			/* printk("Wrong skb->protocol( = %08x) for TX Checksum Offload.\n", skb->protocol); */
-		} else
-#endif
+		if (skb->protocol == htons(ETH_P_IP))
 			ucFlag |= (TX_CS_IP_GEN | TX_CS_TCP_UDP_GEN);
+		else if (skb->protocol == htons(ETH_P_IPV6))
+			ucFlag |= TX_CS_TCP_UDP_GEN;
 	}
 
 	*pucFlag = ucFlag;

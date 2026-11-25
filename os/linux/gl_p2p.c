@@ -908,6 +908,11 @@ BOOLEAN glRegisterP2P(P_GLUE_INFO_T prGlueInfo, const char *prDevName, const cha
 		prP2pWdev->netdev = prGlueInfo->prP2PInfo[i]->prDevHandler;
 #endif
 
+		prGlueInfo->prP2PInfo[i]->prDevHandler->mtu = 1408;
+#if (KERNEL_VERSION(4, 10, 0) <= LINUX_VERSION_CODE)
+		prGlueInfo->prP2PInfo[i]->prDevHandler->max_mtu = 1408;
+#endif
+
 #if CFG_TCP_IP_CHKSUM_OFFLOAD
 		/* set HW checksum offload */
 		if (prAdapter->fgIsSupportCsumOffload)

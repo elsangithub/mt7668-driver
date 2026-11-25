@@ -348,6 +348,11 @@ struct wireless_dev *mtk_p2p_cfg80211_add_iface(struct wiphy *wiphy,
 		/*prP2pInfo->prRoleWdev[0] = prWdev;*//* TH3 multiple P2P */
 #endif
 
+		prNewNetDevice->mtu = 1408;
+#if (KERNEL_VERSION(4, 10, 0) <= LINUX_VERSION_CODE)
+		prNewNetDevice->max_mtu = 1408;
+#endif
+
 #if CFG_TCP_IP_CHKSUM_OFFLOAD
 		/* set HW checksum offload */
 		if (prAdapter->fgIsSupportCsumOffload)

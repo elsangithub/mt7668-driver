@@ -3208,11 +3208,14 @@ BOOLEAN kalRetrieveNetworkAddress(IN P_GLUE_INFO_T prGlueInfo, IN OUT PARAM_MAC_
 		if ((prAdapter->fgIsSupportPowerOnSendBufferModeCMD == TRUE) &&
 			(prAdapter->rWifiVar.ucEfuseBufferModeCal == TRUE)) {
 			if (wlanExtractBufferBin(prAdapter) ==	WLAN_STATUS_SUCCESS) {
-				UINT_32 u4BinOffset = prAdapter->u4EfuseMacAddrOffset;
+				if (fgIsReadError == TRUE &&
+				    prAdapter->fgIsEmbbededMacAddrValid == FALSE) {
+					UINT_32 u4BinOffset = prAdapter->u4EfuseMacAddrOffset;
 
-				/* Update MAC address */
-				kalMemCopy(prMacAddr, &uacEEPROMImage[u4BinOffset], MAC_ADDR_LEN);
-				fgIsReadError = FALSE;
+					/* Fallback to EEPROM bin MAC only if hardware eFuse MAC is invalid */
+					kalMemCopy(prMacAddr, &uacEEPROMImage[u4BinOffset], MAC_ADDR_LEN);
+					fgIsReadError = FALSE;
+				}
 			} else {
 				fgIsReadError = TRUE;
 			}

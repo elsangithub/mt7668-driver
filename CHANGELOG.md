@@ -20,6 +20,8 @@ This release introduces high-performance zero-copy Direct RX packet delivery (`H
   - Updated `99-mt7668-throughput.conf` with proactive `net.ipv4.tcp_mtu_probing = 2` and `net.ipv4.tcp_slow_start_after_idle = 0` to eliminate connection stalls and keep WebSocket congestion windows open.
 
 ### Fixed
+- **Preserve Hardware eFuse MAC Address Under Buffer Mode (`os/linux/gl_kal.c`)**:
+  - Fixed `kalRetrieveNetworkAddress` so `wlanExtractBufferBin` (`EEPROM_MT7668.bin`) no longer overwrites the chip's genuine hardware eFuse MAC address (`fgIsEmbbededMacAddrValid == TRUE`), falling back to the EEPROM binary MAC only when hardware eFuse MAC is absent/invalid. Eliminates duplicate MAC (`34:75:63:1a:e6:dd`) and DHCP IP conflicts across multiple devices.
 - **Hardware-Enforced `max_mtu = 1408` Lock (`gl_init.c`, `gl_p2p.c`, `gl_p2p_cfg80211.c`)**:
   - Enforced `mtu = 1408` and `max_mtu = 1408` across `wlan0` and AP/P2P (`ap0`/`p2p0`) netdevices, preventing NetworkManager, DHCP, or user-space tools from raising MTU to 1500 and triggering Amlogic SDIO TX FIFO overflows (`WASR = 0x00000002`).
 - **IPv4 vs IPv6 TX Checksum Offload Separation (`os/linux/gl_kal.c`)**:

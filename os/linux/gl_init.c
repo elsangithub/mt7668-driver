@@ -2413,6 +2413,16 @@ static INT_32 wlanProbe(PVOID pvData, PVOID pvDriverData)
 			       prGlueInfo->prAdapter->rWifiVar.ucThreadPriority,
 			       prGlueInfo->prAdapter->rWifiVar.ucThreadScheduling);
 		}
+#elif KERNEL_VERSION(5, 9, 0) <= LINUX_VERSION_CODE
+		if (prGlueInfo->prAdapter->rWifiVar.ucThreadPriority > 0 &&
+		    (prGlueInfo->prAdapter->rWifiVar.ucThreadScheduling == SCHED_FIFO ||
+		     prGlueInfo->prAdapter->rWifiVar.ucThreadScheduling == SCHED_RR)) {
+			sched_set_fifo_low(prGlueInfo->main_thread);
+#if CFG_SUPPORT_MULTITHREAD
+			sched_set_fifo_low(prGlueInfo->hif_thread);
+			sched_set_fifo_low(prGlueInfo->rx_thread);
+#endif
+		}
 		#endif
 
 		/* Disable 5G band for AIS */

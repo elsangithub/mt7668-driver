@@ -4,7 +4,7 @@
 
 # MediaTek MT7668 SDIO Wi-Fi Driver for Amlogic TV Boxes (Armbian Ophub)
 
-[![Release](https://img.shields.io/badge/release-v2.0.3-blue.svg)](https://github.com/elsangithub/mt7668-driver/releases)
+[![Release](https://img.shields.io/badge/release-v2.0.4-blue.svg)](https://github.com/elsangithub/mt7668-driver/releases)
 [![Build & Release](https://img.shields.io/badge/build-passing-brightgreen.svg)](https://github.com/elsangithub/mt7668-driver/actions)
 [![DKMS Ready](https://img.shields.io/badge/DKMS-Automated_Build-brightgreen.svg)](https://github.com/elsangithub/mt7668-driver)
 [![License: Dual BSD/GPL](https://img.shields.io/badge/License-Dual_BSD%2FGPL-blue.svg)](LICENSE)
@@ -88,10 +88,10 @@ ls -d /usr/src/linux-headers-$(uname -r)
 ### Step 3: Download & Install the Debian Package (.deb)
 ```bash
 # Download the latest official v2.0.3 release
-wget https://github.com/elsangithub/mt7668-driver/releases/download/v2.0.3/mt7668-dkms_2.0.3_all.deb
+wget https://github.com/elsangithub/mt7668-driver/releases/download/v2.0.4/mt7668-dkms_2.0.4_all.deb
 
 # Install package (DKMS will compile the module for your active kernel in ~15-20 seconds)
-sudo dpkg -i mt7668-dkms_2.0.3_all.deb
+sudo dpkg -i mt7668-dkms_2.0.4_all.deb
 ```
 
 ### Step 4: Load Driver or Reboot

@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.0.4] - 2026-12-03
+
+### ⚙️ Kernel >= 5.9 RT Thread Priority, SDIO IRQ/RPS/XPS Isolation & Clean Purge
+This release brings real-time `SCHED_FIFO` scheduling parity for driver worker threads on modern Linux 5.9+ kernels, isolates SDIO hardware interrupts from network RPS/XPS softirqs, and adds clean Debian package purge support.
+
+### Changed
+- **Kernel >= 5.9 Real-Time Thread Scheduling (`os/linux/gl_init.c`)**:
+  - Added `sched_set_fifo_low()` (`SCHED_FIFO 1`, below MMC IRQ `FIFO 50`) for `main_thread`, `hif_thread`, and `rx_thread` on Linux `5.9+` when `ThreadSched` is set to `SCHED_FIFO` or `SCHED_RR`.
+- **SDIO IRQ/RPS Isolation & Per-Queue XPS (`system/usr/lib/udev/mt7668-irq-tune.sh`)**:
+  - Dynamically detects the active MT7668 SDIO host IRQ, pins it to `CPU2`, excludes `CPU2` from `rps_cpus` (`0xa` on 4-core SoCs), and configures per-queue `xps_cpus` across `tx-0..3`.
+- **Sysctl Scope Cleanup (`system/etc/sysctl.d/99-mt7668-throughput.conf`)**:
+  - Removed OS-global `net.core.rmem_max` and `net.core.wmem_max`, retaining driver-specific TCP/RFS/backlog tuning parameters.
+
+### Added
+- **Clean Package Purge (`debian/postrm`, `build-deb.sh`)**:
+  - Added `debian/postrm` to run `depmod -a` and `systemctl daemon-reload` cleanly upon package removal or `dpkg -P` purge.
+
+---
+
 ## [2.0.3] - 2026-11-25
 
 ### ⚡ Direct RX Packet Delivery & Elimination of `rx_thread` Starvation

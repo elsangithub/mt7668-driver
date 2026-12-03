@@ -13,10 +13,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 This release brings real-time `SCHED_FIFO` scheduling parity for driver worker threads on modern Linux 5.9+ kernels, isolates SDIO hardware interrupts from network RPS/XPS softirqs, and adds clean Debian package purge support.
 
 ### Changed
-- **Kernel >= 5.9 Real-Time Thread Scheduling (`os/linux/gl_init.c`)**:
+- **Kernel >= 5.9 Real-Time Thread Scheduling & CPU2-3 Isolation (`os/linux/gl_init.c`, `os/linux/gl_kal.c`)**:
   - Added `sched_set_fifo_low()` (`SCHED_FIFO 1`, below MMC IRQ `FIFO 50`) for `main_thread`, `hif_thread`, and `rx_thread` on Linux `5.9+` when `ThreadSched` is set to `SCHED_FIFO` or `SCHED_RR`.
+  - On 4+ core SoCs (`num_online_cpus() >= 4`), isolated `hif_thread`, `rx_thread`, and `main_thread` to `CPU2-3` (clearing `CPU0` and `CPU1`), leaving `CPU1` free from Wi-Fi driver RT preemption for dedicated user-space workloads.
 - **SDIO IRQ/RPS Isolation & Per-Queue XPS (`system/usr/lib/udev/mt7668-irq-tune.sh`)**:
-  - Dynamically detects the active MT7668 SDIO host IRQ, pins it to `CPU2`, excludes `CPU2` from `rps_cpus` (`0xa` on 4-core SoCs), and configures per-queue `xps_cpus` across `tx-0..3`.
+  - Dynamically detects the active MT7668 SDIO host IRQ, pins it to `CPU2`, assigns `rps_cpus` exclusively to `CPU3` (`8` on 4-core SoCs) with `rps_flow_cnt=0`, and pins per-queue `xps_cpus` across `CPU2-3` (`tx-0..3`) so `CPU0` and `CPU1` remain free of Wi-Fi softirqs.
 - **Sysctl Scope Cleanup (`system/etc/sysctl.d/99-mt7668-throughput.conf`)**:
   - Removed OS-global `net.core.rmem_max` and `net.core.wmem_max`, retaining driver-specific TCP/RFS/backlog tuning parameters.
 

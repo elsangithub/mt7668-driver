@@ -2646,6 +2646,8 @@ int hif_thread(void *data)
 		struct cpumask mask;
 		cpumask_copy(&mask, cpu_online_mask);
 		cpumask_clear_cpu(0, &mask);
+		if (num_online_cpus() >= 4)
+			cpumask_clear_cpu(1, &mask);
 		set_cpus_allowed_ptr(current, &mask);
 	}
 
@@ -2757,6 +2759,8 @@ int rx_thread(void *data)
 		struct cpumask mask;
 		cpumask_copy(&mask, cpu_online_mask);
 		cpumask_clear_cpu(0, &mask);
+		if (num_online_cpus() >= 4)
+			cpumask_clear_cpu(1, &mask);
 		set_cpus_allowed_ptr(current, &mask);
 	}
 
@@ -2864,6 +2868,8 @@ int main_thread(void *data)
 		struct cpumask mask;
 		cpumask_copy(&mask, cpu_online_mask);
 		cpumask_clear_cpu(0, &mask);
+		if (num_online_cpus() >= 4)
+			cpumask_clear_cpu(1, &mask);
 		set_cpus_allowed_ptr(current, &mask);
 	}
 

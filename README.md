@@ -5,6 +5,7 @@
 # MediaTek MT7668 SDIO Wi-Fi Driver for Amlogic TV Boxes (Armbian Ophub)
 
 [![Release](https://img.shields.io/badge/release-v2.0.4-blue.svg)](https://github.com/elsangithub/mt7668-driver/releases)
+[![Downloads](https://img.shields.io/github/downloads/elsangithub/mt7668-driver/total.svg)](https://github.com/elsangithub/mt7668-driver/releases)
 [![Build & Release](https://img.shields.io/badge/build-passing-brightgreen.svg)](https://github.com/elsangithub/mt7668-driver/actions)
 [![DKMS Ready](https://img.shields.io/badge/DKMS-Automated_Build-brightgreen.svg)](https://github.com/elsangithub/mt7668-driver)
 [![License: Dual BSD/GPL](https://img.shields.io/badge/License-Dual_BSD%2FGPL-blue.svg)](LICENSE)

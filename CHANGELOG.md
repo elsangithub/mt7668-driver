@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.0.5] - 2026-12-13
+
+### 🔧 Coexistence-Safe Udev Module Loading & Upgrade Stability
+This release aligns `mt7668-dkms` post-installation behavior with `mt7663-dkms` for seamless side-by-side coexistence on universal Armbian images and safer over-the-air upgrades.
+
+### Changed
+- **Hardware-Triggered `udev` Module Loading (`debian/postinst`)**:
+  - Removed forced creation of `/etc/modules-load.d/wlan_mt7668.conf` (and cleaned up any legacy file during upgrade), relying on `depmod -a` and `MODULE_DEVICE_TABLE(sdio, ...)` (`0x037a:0x7608` / `0x6602`) so `wlan_mt7668` is loaded at boot only when MT7668 hardware is actually present.
+  - Removed `systemctl restart wpa_supplicant` and `systemctl restart NetworkManager` from `postinst` to prevent dropping active SSH-over-Wi-Fi sessions during package installation or upgrade.
+
+---
+
 ## [2.0.4] - 2026-12-03
 
 ### ⚙️ Kernel >= 5.9 RT Thread Priority, SDIO IRQ/RPS/XPS Isolation & Clean Purge

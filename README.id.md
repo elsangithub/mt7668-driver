@@ -4,7 +4,7 @@
 
 # Driver Wi-Fi MediaTek MT7668 SDIO untuk TV Box Amlogic (Armbian Ophub)
 
-[![Release](https://img.shields.io/badge/release-v2.0.4-blue.svg)](https://github.com/elsangithub/mt7668-driver/releases)
+[![Release](https://img.shields.io/badge/release-v2.0.5-blue.svg)](https://github.com/elsangithub/mt7668-driver/releases)
 [![Downloads](https://img.shields.io/github/downloads/elsangithub/mt7668-driver/total.svg)](https://github.com/elsangithub/mt7668-driver/releases)
 [![Build & Release](https://img.shields.io/badge/build-passing-brightgreen.svg)](https://github.com/elsangithub/mt7668-driver/actions)
 [![DKMS Ready](https://img.shields.io/badge/DKMS-Automated_Build-brightgreen.svg)](https://github.com/elsangithub/mt7668-driver)
@@ -88,11 +88,11 @@ ls -d /usr/src/linux-headers-$(uname -r)
 
 ### Langkah 3: Unduh & Pasang Paket Debian (.deb)
 ```bash
-# Unduh paket rilis resmi terbaru (v2.0.4)
-wget https://github.com/elsangithub/mt7668-driver/releases/download/v2.0.4/mt7668-dkms_2.0.4_all.deb
+# Unduh paket rilis resmi terbaru (v2.0.5)
+wget https://github.com/elsangithub/mt7668-driver/releases/download/v2.0.5/mt7668-dkms_2.0.5_all.deb
 
 # Pasang paket (DKMS akan otomatis mengompilasi modul untuk kernel aktif dalam ~15-20 detik)
-sudo dpkg -i mt7668-dkms_2.0.4_all.deb
+sudo dpkg -i mt7668-dkms_2.0.5_all.deb
 ```
 
 ### Langkah 4: Muat Driver atau Reboot

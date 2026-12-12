@@ -46,25 +46,38 @@ echo "Configuring automatic kernel module loading..."
 rm -f /etc/modules-load.d/wlan_mt7668.conf
 depmod -a
 
-# Unload non-functional upstream Bluetooth and obsolete distro Wi-Fi modules if currently loaded
-modprobe -r btmtksdio btmtk wlan_mt76x8_sdio 2>/dev/null || true
+# Unload non-functional upstream Bluetooth and obsolete distro Wi-Fi modules only if MT7668 hardware is present
+HAS_MT7668=0
+if grep -qiE "0x7608|0x6602" /sys/bus/sdio/devices/*/device 2>/dev/null; then
+    HAS_MT7668=1
+fi
 
-# Load driver module
-modprobe wlan_mt7668 2>/dev/null || true
+if [ "$HAS_MT7668" -eq 1 ]; then
+    modprobe -r btmtksdio btmtk wlan_mt76x8_sdio 2>/dev/null || true
+    modprobe wlan_mt7668 2>/dev/null || true
+else
+    echo "Perangkat MT7668 tidak terdeteksi di bus SDIO (mode koeksistensi): melewati modprobe wlan_mt7668."
+fi
 
-# Enable SDIO unbind service on shutdown/reboot to guarantee clean MT7668 hardware reset
+# Enable SDIO unbind & network tuning services
 if [ -d /run/systemd/system ]; then
     systemctl daemon-reload 2>/dev/null || true
     systemctl enable mt7668-shutdown.service 2>/dev/null || true
-    systemctl enable --now mt7668-network-tune.service 2>/dev/null || true
+    if [ "$HAS_MT7668" -eq 1 ]; then
+        systemctl enable --now mt7668-network-tune.service 2>/dev/null || true
+    else
+        systemctl enable mt7668-network-tune.service 2>/dev/null || true
+    fi
 fi
 
-ip link set wlan0 up 2>/dev/null || true
+if [ "$HAS_MT7668" -eq 1 ]; then
+    ip link set wlan0 up 2>/dev/null || true
 
-# Apply sysctl and udev performance rules (IRQ balancing & RPS)
-sysctl -p /etc/sysctl.d/99-mt7668-throughput.conf 2>/dev/null || true
-udevadm control --reload-rules 2>/dev/null || true
-udevadm trigger 2>/dev/null || true
-/usr/lib/udev/mt7668-irq-tune.sh 2>/dev/null || true
+    # Apply sysctl and udev performance rules (IRQ balancing & RPS)
+    sysctl -p /etc/sysctl.d/99-mt7668-throughput.conf 2>/dev/null || true
+    udevadm control --reload-rules 2>/dev/null || true
+    udevadm trigger 2>/dev/null || true
+    /usr/lib/udev/mt7668-irq-tune.sh 2>/dev/null || true
+fi
 
 echo "mt7668 driver v${VERSION} installed successfully!"

@@ -13,9 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 This release aligns `mt7668-dkms` post-installation behavior with `mt7663-dkms` for seamless side-by-side coexistence on universal Armbian images and safer over-the-air upgrades.
 
 ### Changed
-- **Hardware-Triggered `udev` Module Loading & SDIO Hardware Guard (`debian/postinst`, `mt7668-irq-tune.sh`)**:
+- **Hardware-Triggered `udev` Module Loading & Safe Reboot Activation (`debian/postinst`, `mt7668-irq-tune.sh`)**:
   - Removed forced creation of `/etc/modules-load.d/wlan_mt7668.conf` (and cleaned up any legacy file during upgrade), relying on `depmod -a` and `MODULE_DEVICE_TABLE(sdio, ...)` (`0x037a:0x7608` / `0x6602`) so `wlan_mt7668` is loaded at boot only when MT7668 hardware is actually present.
-  - Added SDIO hardware presence guard (`0x7608` / `0x6602`) in `debian/postinst` so `modprobe wlan_mt7668`, `modprobe -r btmtksdio`, `ip link set wlan0 up`, and `mt7668-irq-tune.sh` are skipped on non-MT7668 hosts (such as MT7663 boards), preventing module load hangs during coexistence installation.
+  - Removed live SDIO handoff commands (`modprobe -r btmtksdio btmtk wlan_mt76x8_sdio`, `modprobe wlan_mt7668`, `ip link set wlan0 up`, and unfiltered `udevadm trigger`) from `debian/postinst` to prevent hangs on fresh installs (e.g. Linux `6.18.66-ophub`) and coexistence hosts where another driver still holds the SDIO bus; services are enabled for clean activation upon reboot.
   - Added driver ownership guard in `mt7668-irq-tune.sh` (`*mt7668*`) so udev triggers never modify IRQ/RPS/XPS settings of companion Wi-Fi drivers.
   - Removed `systemctl restart wpa_supplicant` and `systemctl restart NetworkManager` from `postinst` to prevent dropping active SSH-over-Wi-Fi sessions during package installation or upgrade.
 

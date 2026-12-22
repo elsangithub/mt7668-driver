@@ -59,14 +59,12 @@ sudo sync
 
 *(If you specifically want the older standard base DTB for external MicroSD/USB boot, replace the URL/filename above with `meson-g12a-b860h-v5.dtb`.)*
 
-### Step B: Copy U-Boot (`u-boot.ext` / `u-boot.emmc`) — S905X2 / B860H V5
-Per [`ophub/amlogic-s9xxx-armbian`](https://github.com/ophub/amlogic-s9xxx-armbian/issues/3565) (Issue #3565), ZTE B860H V5 (Amlogic S905X2 / G12A) requires copying `u-boot-x96max.bin` to `u-boot.ext` in the `/boot` partition (and `u-boot.emmc` for internal eMMC booting):
+### Step B: Copy U-Boot (`u-boot.ext`) — S905X2 / B860H V5
+Per [`ophub/amlogic-s9xxx-armbian`](https://github.com/ophub/amlogic-s9xxx-armbian/issues/3565) (Issue #3565), ZTE B860H V5 (Amlogic S905X2 / G12A) requires copying `u-boot-x96max.bin` to `u-boot.ext` in the `/boot` partition:
 
 ```bash
 cd /boot
 sudo cp -f u-boot-x96max.bin u-boot.ext
-sudo cp -f u-boot-x96max.bin u-boot.emmc
-sudo chmod +x u-boot.ext u-boot.emmc
 sudo sync
 ```
 

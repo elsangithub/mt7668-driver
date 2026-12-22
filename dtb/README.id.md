@@ -8,8 +8,11 @@ Direktori ini menyediakan berkas Device Tree Blob biner (`.dtb`) dan berkas sumb
 
 | Varian DTB | Target Kernel / Lingkungan | Patch SDIO Wi-Fi & Unbind Script | TrustZone Memory Shield (48 MB) | Kasus Penggunaan yang Direkomendasikan |
 | :--- | :--- | :---: | :---: | :--- |
-| **`meson-g12a-b860h-v5.dtb`** | Linux 6.x (Boot MicroSD / USB) | Ya (`no-1-8-v` + SDR104) | 32 MB (Standar) | Booting standar Armbian dari media eksternal (MicroSD atau USB flashdisk). Menyelesaikan bug Wi-Fi hilang saat warm reboot bersama helper script unbind. |
-| **`meson-g12a-b860h-v5-v1.dtb`** | Linux 6.12+ (Internal eMMC / Direct Boot) | Ya (`no-1-8-v` + SDR104 100 MHz) | **48 MB (`no-map`)** | **Sangat direkomendasikan untuk instalasi internal eMMC & Linux 6.12+.** Mempertahankan performa SDR104 100 MHz serta mencegah tabrakan memori TrustZone (`Synchronous External Abort 0x96000010` / `SError 0xbf000000`). |
+| **`meson-g12a-b860h-v5-v3.dtb`** | Linux 6.12+ (Internal eMMC / Direct Boot) | Ya (`no-1-8-v` + SDR104 100 MHz + `cap-sdio-irq`) | **48 MB (`no-map`)** | **Terbaru & Paling Direkomendasikan untuk ZTE B860H V5.** Dilengkapi TrustZone shield 48 MB (tanpa overlap), `cap-sdio-irq`, thermal trips vendor (70°C / 110°C), SD card 50 MHz (`cd-gpios`), dan `gpio-keys-polled`. |
+| **`meson-g12a-b860h-v5-v2-rev1.dtb`** | Linux 6.12+ (Alternatif) | Ya (`no-1-8-v` + SDR104 100 MHz + `cap-sdio-irq`) | **48 MB (`no-map`)** | Revisi sebelumnya dengan tabel voltase & thermal trips vendor (digantikan oleh `v3`). |
+| **`meson-g12a-b860h-v5-v2.dtb`** | Linux 6.12+ (Alternatif) | Ya (`no-1-8-v` + SDR104 100 MHz + `cap-sdio-irq`) | **48 MB (`no-map`)** | Revisi sebelumnya dengan tabel voltase & thermal trips vendor (digantikan oleh `v3`). |
+| **`meson-g12a-b860h-v5-v1.dtb`** | Linux 6.12+ (Alternatif) | Ya (`no-1-8-v` + SDR104 100 MHz) | **48 MB (`no-map`)** | Revisi awal eMMC dengan TrustZone memory shield 48 MB (digantikan oleh `v3`). |
+| **`meson-g12a-b860h-v5.dtb`** | Linux 6.x (Boot MicroSD / USB) | Ya (`no-1-8-v` + SDR104) | 32 MB (Standar) | DTB dasar standar untuk boot MicroSD atau USB eksternal (digantikan oleh `v3`). |
 
 ---
 
@@ -29,7 +32,7 @@ Menambahkan properti resmi kernel `no-1-8-v;` pada node kontroler SDIO (`mmc@ffe
 - Wi-Fi bertahan hidup dan stabil 100% setelah perintah `reboot`.
 - Bandwidth bus SDIO tetap stabil hingga 200 Mbps (25 MB/s).
 
-### B. Tabrakan Memori TrustZone pada Booting Internal eMMC (Hanya pada `meson-g12a-b860h-v5-v1.dtb`)
+### B. Tabrakan Memori TrustZone pada Booting Internal eMMC (Tersedia di `v1`–`v3`, Direkomendasikan: `meson-g12a-b860h-v5-v3.dtb`)
 Firmware bawaan ZTE mengunci memori DRM TrustZone (`tee.img`) hingga batas fisik `0x08000000` (128 MB). DTB bawaan hanya mendeklarasikan 32 MB (`secmon@5300000` hingga `0x072FFFFF` / 115 MB). Akibatnya, kernel Linux 6.12+ mengalokasikan initramfs atau slab object di RAM fisik `0x075ee000` - `0x07677000`, memicu proteksi hardware bus AXI Amlogic:
 ```text
 Internal error: synchronous external abort: 0000000096000010 [#1] SMP
@@ -51,10 +54,10 @@ sudo cp dtb/amlogic/meson-g12a-b860h-v5.dtb /boot/dtb/amlogic/meson-g12a-b860h-v
 sudo sync
 ```
 
-### Untuk Booting Internal eMMC (atau Linux 6.12+):
+### Untuk Booting Internal eMMC (atau Linux 6.12+, Direkomendasikan):
 ```bash
-# Salin DTB Varian V1 dengan TrustZone Memory Shield
-sudo cp dtb/amlogic/meson-g12a-b860h-v5-v1.dtb /boot/dtb/amlogic/meson-g12a-b860h-v5.dtb
+# Salin DTB Varian V3 terbaru (TrustZone Memory Shield + SDIO IRQ + tuning vendor)
+sudo cp dtb/amlogic/meson-g12a-b860h-v5-v3.dtb /boot/dtb/amlogic/meson-g12a-b860h-v5.dtb
 sudo sync
 ```
 

@@ -44,21 +44,30 @@ Expanding `secmon@5300000` to **48 MB (`0x03000000`)** with `no-map` shields phy
 
 ## 3. Installation Instructions (Armbian)
 
-### For MicroSD / USB Boot:
+### Step A: Download & Replace DTB (Recommended: V3)
 ```bash
 # Backup existing DTB
 sudo cp /boot/dtb/amlogic/meson-g12a-b860h-v5.dtb /boot/dtb/amlogic/meson-g12a-b860h-v5.dtb.bak
 
-# Copy standard DTB
-sudo cp dtb/amlogic/meson-g12a-b860h-v5.dtb /boot/dtb/amlogic/meson-g12a-b860h-v5.dtb
+# Download latest V3 DTB directly into your current directory
+wget https://raw.githubusercontent.com/elsangithub/mt7668-driver/main/dtb/amlogic/meson-g12a-b860h-v5-v3.dtb
+
+# Copy to /boot/dtb/amlogic/
+sudo cp meson-g12a-b860h-v5-v3.dtb /boot/dtb/amlogic/meson-g12a-b860h-v5.dtb
 sudo sync
 ```
 
-### For Internal eMMC Booting (or Linux 6.12+, Recommended):
+*(If you specifically want the older standard base DTB for external MicroSD/USB boot, replace the URL/filename above with `meson-g12a-b860h-v5.dtb`.)*
+
+### Step B: Copy U-Boot (`u-boot.ext` / `u-boot.emmc`) — S905X2 / B860H V5
+Per [`ophub/amlogic-s9xxx-armbian`](https://github.com/ophub/amlogic-s9xxx-armbian/issues/3565) (Issue #3565), ZTE B860H V5 (Amlogic S905X2 / G12A) requires copying `u-boot-x96max.bin` to `u-boot.ext` in the `/boot` partition (and `u-boot.emmc` for internal eMMC booting):
+
 ```bash
-# Copy latest V3 DTB (TrustZone Memory Shield + SDIO IRQ + vendor tuning)
-sudo cp dtb/amlogic/meson-g12a-b860h-v5-v3.dtb /boot/dtb/amlogic/meson-g12a-b860h-v5.dtb
+cd /boot
+sudo cp -f u-boot-x96max.bin u-boot.ext
+sudo cp -f u-boot-x96max.bin u-boot.emmc
+sudo chmod +x u-boot.ext u-boot.emmc
 sudo sync
 ```
 
-Perform **one Cold Boot** (unplug DC power cable for 10 seconds, then plug back in) to reset any residual 1.8V chip state. Normal software reboots (`sudo reboot`) will keep Wi-Fi working seamlessly!
+> **Note:** On stock Android 9 eMMC, trigger the first boot from MicroSD/USB via ADB with `adb reboot update` (or keep `u-boot.ext` in the root of the FAT `BOOT` partition). After updating the DTB, perform **one Cold Boot** (unplug DC power cable for 10 seconds, then plug back in) to reset any residual 1.8V chip state. Normal software reboots (`sudo reboot`) will keep Wi-Fi working seamlessly!

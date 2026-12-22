@@ -44,21 +44,30 @@ Memperluas kavling `secmon@5300000` menjadi **48 MB (`0x03000000`)** berstatus `
 
 ## 3. Petunjuk Pemasangan (Armbian)
 
-### Untuk Booting MicroSD / USB:
+### Langkah A: Unduh & Pasang DTB (Direkomendasikan: V3)
 ```bash
 # Cadangkan DTB lama
 sudo cp /boot/dtb/amlogic/meson-g12a-b860h-v5.dtb /boot/dtb/amlogic/meson-g12a-b860h-v5.dtb.bak
 
-# Salin DTB Standar
-sudo cp dtb/amlogic/meson-g12a-b860h-v5.dtb /boot/dtb/amlogic/meson-g12a-b860h-v5.dtb
+# Unduh langsung DTB Varian V3 terbaru ke direktori aktif saat ini
+wget https://raw.githubusercontent.com/elsangithub/mt7668-driver/main/dtb/amlogic/meson-g12a-b860h-v5-v3.dtb
+
+# Salin ke /boot/dtb/amlogic/
+sudo cp meson-g12a-b860h-v5-v3.dtb /boot/dtb/amlogic/meson-g12a-b860h-v5.dtb
 sudo sync
 ```
 
-### Untuk Booting Internal eMMC (atau Linux 6.12+, Direkomendasikan):
+*(Jika secara khusus ingin memakai DTB dasar standar lama untuk boot MicroSD/USB eksternal, ganti URL/nama file di atas dengan `meson-g12a-b860h-v5.dtb`.)*
+
+### Langkah B: Salin U-Boot (`u-boot.ext` / `u-boot.emmc`) — S905X2 / B860H V5
+Berdasarkan [`ophub/amlogic-s9xxx-armbian`](https://github.com/ophub/amlogic-s9xxx-armbian/issues/3565) (Issue #3565), ZTE B860H V5 (Amlogic S905X2 / G12A) memerlukan penyalinan `u-boot-x96max.bin` menjadi `u-boot.ext` di partisi `/boot` (serta `u-boot.emmc` untuk booting dari eMMC internal):
+
 ```bash
-# Salin DTB Varian V3 terbaru (TrustZone Memory Shield + SDIO IRQ + tuning vendor)
-sudo cp dtb/amlogic/meson-g12a-b860h-v5-v3.dtb /boot/dtb/amlogic/meson-g12a-b860h-v5.dtb
+cd /boot
+sudo cp -f u-boot-x96max.bin u-boot.ext
+sudo cp -f u-boot-x96max.bin u-boot.emmc
+sudo chmod +x u-boot.ext u-boot.emmc
 sudo sync
 ```
 
-Lakukan **1 kali Cold Boot** (cabut kabel adaptor daya selama 10 detik lalu colokkan kembali) untuk membersihkan sisa penguncian voltase lama. Mulai sekarang, reboot software biasa (`sudo reboot`) akan mempertahankan koneksi Wi-Fi secara otomatis dan stabil!
+> **Catatan:** Jika eMMC masih berisi Android 9 bawaan, picu boot pertama dari MicroSD/USB via ADB dengan perintah `adb reboot update` (dan pastikan `u-boot.ext` berada di root partisi `BOOT`). Setelah memperbarui DTB, lakukan **1 kali Cold Boot** (cabut kabel adaptor daya selama 10 detik lalu colokkan kembali) untuk membersihkan sisa penguncian voltase lama. Mulai sekarang, reboot software biasa (`sudo reboot`) akan mempertahankan koneksi Wi-Fi secara otomatis dan stabil!

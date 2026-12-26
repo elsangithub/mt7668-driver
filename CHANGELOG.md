@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [2.0.6] - 2026-12-26
+
+### Fixed
+- **Boot-Ordering Regression for TCPMSS Clamping (`system/etc/systemd/system/mt7668-network-tune.service`)**:
+  - Changed systemd ordering from `After=network-pre.target` / `Before=network.target` to `After=network.target network-online.target` with `Wants=network.target network-online.target`.
+  - Fixes a regression introduced in `v2.0.5` after removing `/etc/modules-load.d/wlan_mt7668.conf` (moving to `udev` auto-loading), where `mt7668-network-tune.service` ran before `wlan0` existed and silently exited `0` with zero IPv4/IPv6 TCPMSS rules installed.
+
+---
+
 ## [2.0.5] - 2026-12-13
 
 ### 🔧 Coexistence-Safe Udev Module Loading & Upgrade Stability

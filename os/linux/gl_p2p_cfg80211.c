@@ -197,7 +197,14 @@ INT_32 mtk_Netdev_To_RoleIdx(P_GLUE_INFO_T prGlueInfo, struct net_device *ndev, 
 	*pucRoleIdx = 0;
 #endif
 #else
-	for (u4Idx = 0; u4Idx < prGlueInfo->prAdapter->prP2pInfo->u4DeviceNum ; u4Idx++) {
+	/* The prP2PInfo[0] may be removed and prP2PInfo[1] is existing
+	 * under cfg80211 operation. Check all KAL_P2P_NUM slots with NULL guard,
+	 * not only prGlueInfo->prAdapter->prP2pInfo->u4DeviceNum.
+	 */
+	for (u4Idx = 0; u4Idx < KAL_P2P_NUM; u4Idx++) {
+
+		if (prGlueInfo->prP2PInfo[u4Idx] == NULL)
+			continue;
 
 		if (prGlueInfo->prP2PInfo[u4Idx]->aprRoleHandler == NULL)
 			continue;

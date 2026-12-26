@@ -135,19 +135,31 @@ mtk_cfg80211_change_iface(struct wiphy *wiphy,
 
 int
 mtk_cfg80211_add_key(struct wiphy *wiphy,
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 17, 0))
 		     struct wireless_dev *wdev,
+#else
+		     struct net_device *ndev,
+#endif
 		     int link_id, u8 key_index, bool pairwise, const u8 *mac_addr, struct key_params *params);
 
 int
 mtk_cfg80211_get_key(struct wiphy *wiphy,
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 17, 0))
 		     struct wireless_dev *wdev,
+#else
+		     struct net_device *ndev,
+#endif
 		     int link_id,
 		     u8 key_index,
 		     bool pairwise,
 		     const u8 *mac_addr, void *cookie, void (*callback) (void *cookie, struct key_params *));
 
 int
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 17, 0))
 mtk_cfg80211_del_key(struct wiphy *wiphy, struct wireless_dev *wdev, int link_id, u8 key_index, bool pairwise, const u8 *mac_addr);
+#else
+mtk_cfg80211_del_key(struct wiphy *wiphy, struct net_device *ndev, int link_id, u8 key_index, bool pairwise, const u8 *mac_addr);
+#endif
 
 int
 mtk_cfg80211_set_default_key(struct wiphy *wiphy, struct net_device *ndev, int link_id, u8 key_index, bool unicast, bool multicast);
@@ -246,14 +258,26 @@ int mtk_cfg80211_assoc(struct wiphy *wiphy, struct net_device *ndev, struct cfg8
 
 #if KERNEL_VERSION(3, 16, 0) <= CFG80211_VERSION_CODE
 int
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 17, 0))
 mtk_cfg80211_change_station(struct wiphy *wiphy, struct wireless_dev *wdev,
+#else
+mtk_cfg80211_change_station(struct wiphy *wiphy, struct net_device *ndev,
+#endif
 			    const u8 *mac, struct station_parameters *params);
 
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 17, 0))
 int mtk_cfg80211_add_station(struct wiphy *wiphy, struct wireless_dev *wdev,
+#else
+int mtk_cfg80211_add_station(struct wiphy *wiphy, struct net_device *ndev,
+#endif
 			     const u8 *mac, struct station_parameters *params);
 
 #if KERNEL_VERSION(3, 19, 0) <= CFG80211_VERSION_CODE
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 17, 0))
 int mtk_cfg80211_del_station(struct wiphy *wiphy, struct wireless_dev *wdev, struct station_del_parameters *params);
+#else
+int mtk_cfg80211_del_station(struct wiphy *wiphy, struct net_device *ndev, struct station_del_parameters *params);
+#endif
 #else
 int mtk_cfg80211_del_station(struct wiphy *wiphy, struct net_device *ndev,
 		const u8 *mac);

@@ -15,7 +15,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Fixes a regression introduced in `v2.0.5` after removing `/etc/modules-load.d/wlan_mt7668.conf` (moving to `udev` auto-loading), where `mt7668-network-tune.service` ran before `wlan0` existed and silently exited `0` with zero IPv4/IPv6 TCPMSS rules installed.
 - **Dedicated `ap0` Role Lookup Failure (`-EINVAL` on `NEW_KEY`/`DEL_KEY`/`DEL_STATION`) (`os/linux/gl_p2p_cfg80211.c`)**:
   - Expanded `mtk_Netdev_To_RoleIdx()` loop from `prGlueInfo->prAdapter->prP2pInfo->u4DeviceNum` to `KAL_P2P_NUM` with a `prGlueInfo->prP2PInfo[u4Idx] == NULL` guard (matching `mt7663-driver`).
-  - Fixes `-22 (-EINVAL)` failures when `hostapd` configures `ap0` in slot `prP2PInfo[1]` while `p2p0` occupies slot `0` and `u4DeviceNum` is `1`. Zero impact on client-only (`ap_mode=0`) operation.
+- **`cfg80211_ops` Callback Signature Mismatch on Linux < 6.17 (`os/linux/gl_p2p_cfg80211.c`, `os/linux/gl_cfg80211.c`, headers)**:
+  - Guarded `add_key`, `get_key`, `del_key`, `set_default_mgmt_key`/`set_mgmt_key`, `add_station`, `del_station`, `change_station`, and `get_station` with `#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 17, 0))` so kernels `5.x–6.16` receive `struct net_device *` while `6.17+/6.18+` keep `struct wireless_dev *wdev`.
+  - Fixes the fatal bogus `wdev->netdev` dereference on Linux `6.12.112-ophub` (masked by `-Wno-incompatible-pointer-types`) that caused `hostapd` `NEW_KEY`, `DEL_KEY`, and `DEL_STATION` on `ap0` to always fail with `-22 (-EINVAL)`.
 
 ---
 

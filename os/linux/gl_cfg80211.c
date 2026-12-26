@@ -139,7 +139,11 @@ mtk_cfg80211_change_iface(struct wiphy *wiphy,
 /*----------------------------------------------------------------------------*/
 int
 mtk_cfg80211_add_key(struct wiphy *wiphy,
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 17, 0))
 		     struct wireless_dev *wdev,
+#else
+		     struct net_device *ndev,
+#endif
 		     int link_id, u8 key_index, bool pairwise, const u8 *mac_addr, struct key_params *params)
 {
 	PARAM_KEY_T rKey;
@@ -297,7 +301,11 @@ mtk_cfg80211_add_key(struct wiphy *wiphy,
 /*----------------------------------------------------------------------------*/
 int
 mtk_cfg80211_get_key(struct wiphy *wiphy,
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 17, 0))
 		     struct wireless_dev *wdev,
+#else
+		     struct net_device *ndev,
+#endif
 		     int link_id,
 		     u8 key_index,
 		     bool pairwise,
@@ -328,7 +336,11 @@ mtk_cfg80211_get_key(struct wiphy *wiphy,
  *         others:  failure
  */
 /*----------------------------------------------------------------------------*/
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 17, 0))
 int mtk_cfg80211_del_key(struct wiphy *wiphy, struct wireless_dev *wdev, int link_id, u8 key_index, bool pairwise, const u8 *mac_addr)
+#else
+int mtk_cfg80211_del_key(struct wiphy *wiphy, struct net_device *ndev, int link_id, u8 key_index, bool pairwise, const u8 *mac_addr)
+#endif
 {
 	P_GLUE_INFO_T prGlueInfo = NULL;
 	WLAN_STATUS rStatus = WLAN_STATUS_SUCCESS;
@@ -2640,7 +2652,11 @@ nla_put_failure:
 /*----------------------------------------------------------------------------*/
 #if KERNEL_VERSION(3, 16, 0) <= CFG80211_VERSION_CODE
 int
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 17, 0))
 mtk_cfg80211_change_station(struct wiphy *wiphy, struct wireless_dev *wdev, const u8 *mac,
+#else
+mtk_cfg80211_change_station(struct wiphy *wiphy, struct net_device *ndev, const u8 *mac,
+#endif
 			    struct station_parameters *params)
 {
 
@@ -2860,7 +2876,11 @@ mtk_cfg80211_change_station(struct wiphy *wiphy, struct net_device *ndev, u8 *ma
  */
 /*----------------------------------------------------------------------------*/
 #if KERNEL_VERSION(3, 16, 0) <= CFG80211_VERSION_CODE
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 17, 0))
 int mtk_cfg80211_add_station(struct wiphy *wiphy, struct wireless_dev *wdev,
+#else
+int mtk_cfg80211_add_station(struct wiphy *wiphy, struct net_device *ndev,
+#endif
 			     const u8 *mac, struct station_parameters *params)
 {
 	/* return 0; */
@@ -2949,7 +2969,11 @@ int mtk_cfg80211_add_station(struct wiphy *wiphy, struct net_device *ndev, u8 *m
 #if KERNEL_VERSION(3, 16, 0) <= CFG80211_VERSION_CODE
 #if KERNEL_VERSION(3, 19, 0) <= CFG80211_VERSION_CODE
 static const u8 bcast_addr[ETH_ALEN] = { 0xff, 0xff, 0xff, 0xff, 0xff, 0xff };
+#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 17, 0))
 int mtk_cfg80211_del_station(struct wiphy *wiphy, struct wireless_dev *wdev, struct station_del_parameters *params)
+#else
+int mtk_cfg80211_del_station(struct wiphy *wiphy, struct net_device *ndev, struct station_del_parameters *params)
+#endif
 {
 	/* fgIsTDLSlinkEnable = 0; */
 

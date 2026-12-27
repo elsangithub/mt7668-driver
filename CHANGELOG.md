@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-## [Unreleased]
+## [2.0.6] - 2026-12-27
 
 ### Added
 - **Centralized Kernel Compatibility Header (`os/linux/include/gl_compat.h`, included from `os/linux/include/gl_os.h`)**:
@@ -45,10 +45,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Known Limitations / Pending
 - **`set_default_key` (STA & P2P)** already guards `int link_id` (`>= 6.0`), but still takes `struct net_device *` because all available headers (`5.4`–`6.18.71-ophub`) still use `struct net_device *`. Will be guarded for `struct wireless_dev *` once `7.x` headers are available to verify.
-
----
-
-## [2.0.6] - 2026-12-26
 
 ### Fixed
 - **Boot-Ordering Regression for TCPMSS Clamping (`system/etc/systemd/system/mt7668-network-tune.service`)**:

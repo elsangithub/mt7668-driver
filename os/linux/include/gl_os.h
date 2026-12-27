@@ -188,6 +188,7 @@
 
 #include "version.h"
 #include "config.h"
+#include "gl_compat.h"
 
 #if CFG_ENABLE_WIFI_DIRECT_CFG_80211
 #include <linux/wireless.h>

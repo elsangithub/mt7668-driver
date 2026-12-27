@@ -979,7 +979,7 @@ void p2pSetMulticastListWorkQueueWrapper(P_GLUE_INFO_T prGlueInfo)
 * \retval NETDEV_TX_BUSY - on failure, packet will be discarded by upper layer.
 */
 /*----------------------------------------------------------------------------*/
-int wlanHardStartXmit(struct sk_buff *prSkb, struct net_device *prDev)
+netdev_tx_t wlanHardStartXmit(struct sk_buff *prSkb, struct net_device *prDev)
 {
 	P_NETDEV_PRIVATE_GLUE_INFO prNetDevPrivate = (P_NETDEV_PRIVATE_GLUE_INFO) NULL;
 	P_GLUE_INFO_T prGlueInfo = *((P_GLUE_INFO_T *) netdev_priv(prDev));
@@ -1427,12 +1427,23 @@ static VOID wlanNetUnregister(struct wireless_dev *prWdev)
 
 }				/* end of wlanNetUnregister() */
 
+#if MTK_HAVE_NDO_SIOCDEVPRIVATE
+static int wlanSiocDevPrivate(struct net_device *prDev, struct ifreq *prIfReq, void __user *data, int i4Cmd)
+{
+	return wlanDoIOCTL(prDev, prIfReq, i4Cmd);
+}
+#endif
+
 static const struct net_device_ops wlan_netdev_ops = {
 	.ndo_open = wlanOpen,
 	.ndo_stop = wlanStop,
 	.ndo_set_rx_mode = wlanSetMulticastList,
 	.ndo_get_stats = wlanGetStats,
+#if MTK_HAVE_NDO_SIOCDEVPRIVATE
+	.ndo_siocdevprivate = wlanSiocDevPrivate,
+#else
 	.ndo_do_ioctl = wlanDoIOCTL,
+#endif
 	.ndo_start_xmit = wlanHardStartXmit,
 	.ndo_init = wlanInit,
 	.ndo_uninit = wlanUninit,

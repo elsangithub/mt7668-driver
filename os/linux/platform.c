@@ -291,23 +291,9 @@ static int nvram_read(char *filename, char *buf, ssize_t len, int offset)
 	}
 
 	do {
-		if ((fd->f_op == NULL) || (fd->f_op->read == NULL)) {
-			DBGLOG(INIT, INFO, "[nvram_read] : file can not be read!!\n");
-			break;
-		}
+		loff_t pos = offset;
 
-		if (fd->f_pos != offset) {
-			if (fd->f_op->llseek) {
-				if (fd->f_op->llseek(fd, offset, 0) != offset) {
-					DBGLOG(INIT, INFO, "[nvram_read] : failed to seek!!\n");
-					break;
-				}
-			} else {
-				fd->f_pos = offset;
-			}
-		}
-
-		retLen = fd->f_op->read(fd, buf, len, &fd->f_pos);
+		retLen = kernel_read(fd, buf, len, &pos);
 
 	} while (FALSE);
 
@@ -361,23 +347,9 @@ static int nvram_write(char *filename, char *buf, ssize_t len, int offset)
 	}
 
 	do {
-		if ((fd->f_op == NULL) || (fd->f_op->write == NULL)) {
-			DBGLOG(INIT, INFO, "[nvram_write] : file can not be write!!\n");
-			break;
-		}
-		/* End of if */
-		if (fd->f_pos != offset) {
-			if (fd->f_op->llseek) {
-				if (fd->f_op->llseek(fd, offset, 0) != offset) {
-					DBGLOG(INIT, INFO, "[nvram_write] : failed to seek!!\n");
-					break;
-				}
-			} else {
-				fd->f_pos = offset;
-			}
-		}
+		loff_t pos = offset;
 
-		retLen = fd->f_op->write(fd, buf, len, &fd->f_pos);
+		retLen = kernel_write(fd, buf, len, &pos);
 
 	} while (FALSE);
 

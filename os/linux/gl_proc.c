@@ -876,41 +876,41 @@ out:
 	return ret;
 }
 
-static const struct proc_ops dbglevel_ops = {
-	.proc_read = procDbgLevelRead,
-	.proc_write = procDbgLevelWrite,
+static const MTK_PROC_OPS dbglevel_ops = {
+	MTK_PROC_READ = procDbgLevelRead,
+	MTK_PROC_WRITE = procDbgLevelWrite,
 };
 
-static const struct proc_ops csidata_ops = {
-	.proc_read = procCsiDataRead,
-	.proc_open = procCsiDataOpen,
-	.proc_release = procCsiDataRelease,
+static const MTK_PROC_OPS csidata_ops = {
+	MTK_PROC_READ = procCsiDataRead,
+	MTK_PROC_OPEN = procCsiDataOpen,
+	MTK_PROC_RELEASE = procCsiDataRelease,
 };
 
 #if WLAN_INCLUDE_PROC
 #if	CFG_SUPPORT_EASY_DEBUG
 
-static const struct proc_ops efusedump_ops = {
-	.proc_open	 = procEfuseDumpOpen,
-	.proc_read	 = seq_read,
-	.proc_lseek	 = seq_lseek,
-	.proc_release = seq_release,
+static const MTK_PROC_OPS efusedump_ops = {
+	MTK_PROC_OPEN	 = procEfuseDumpOpen,
+	MTK_PROC_READ	 = seq_read,
+	MTK_PROC_LSEEK	 = seq_lseek,
+	MTK_PROC_RELEASE = seq_release,
 };
 
-static const struct proc_ops drivercmd_ops = {
-	.proc_read = procDriverCmdRead,
-	.proc_write = procDriverCmdWrite,
+static const MTK_PROC_OPS drivercmd_ops = {
+	MTK_PROC_READ = procDriverCmdRead,
+	MTK_PROC_WRITE = procDriverCmdWrite,
 };
 
-static const struct proc_ops cfg_ops = {
-	.proc_read = procCfgRead,
-	.proc_write = procCfgWrite,
+static const MTK_PROC_OPS cfg_ops = {
+	MTK_PROC_READ = procCfgRead,
+	MTK_PROC_WRITE = procCfgWrite,
 };
 #endif
 #endif
 
-static const struct proc_ops get_txpwr_tbl_ops = {
-	.proc_read = procGetTxpwrTblRead,
+static const MTK_PROC_OPS get_txpwr_tbl_ops = {
+	MTK_PROC_READ = procGetTxpwrTblRead,
 };
 
 /*----------------------------------------------------------------------------*/
@@ -1030,9 +1030,9 @@ static ssize_t procMCRWrite(struct file *file, const char __user *buffer,
 
 }				/* end of procMCRWrite() */
 
-static const struct proc_ops mcr_ops = {
-	.proc_read = procMCRRead,
-	.proc_write = procMCRWrite,
+static const MTK_PROC_OPS mcr_ops = {
+	MTK_PROC_READ = procMCRRead,
+	MTK_PROC_WRITE = procMCRWrite,
 };
 
 #if CFG_SUPPORT_DEBUG_FS
@@ -1096,9 +1096,9 @@ static ssize_t procRoamWrite(struct file *file, const char __user *buffer,
 	return count;
 }
 
-static const struct proc_ops roam_ops = {
-	.proc_read = procRoamRead,
-	.proc_write = procRoamWrite,
+static const MTK_PROC_OPS roam_ops = {
+	MTK_PROC_READ = procRoamRead,
+	MTK_PROC_WRITE = procRoamWrite,
 };
 
 static ssize_t procCountryRead(struct file *filp, char __user *buf, size_t count, loff_t *f_pos)
@@ -1162,9 +1162,9 @@ static ssize_t procCountryWrite(struct file *file, const char __user *buffer,
 	return count;
 }
 
-static const struct proc_ops country_ops = {
-	.proc_read = procCountryRead,
-	.proc_write = procCountryWrite,
+static const MTK_PROC_OPS country_ops = {
+	MTK_PROC_READ = procCountryRead,
+	MTK_PROC_WRITE = procCountryWrite,
 };
 #endif
 

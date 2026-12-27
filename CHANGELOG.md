@@ -7,6 +7,40 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [Unreleased]
+
+### Added
+- **Centralized Kernel Compatibility Header (`os/linux/include/gl_compat.h`, included from `os/linux/include/gl_os.h`)**:
+  - Consolidated feature-detection macros (all overridable via compiler flags for backported vendor kernels): `MTK_HAVE_PROC_OPS`, `MTK_HAVE_CFG80211_LINKS`, `MTK_HAVE_CFG80211_AP_UPDATE`, `MTK_HAVE_CFG80211_WDEV_CALLBACKS`, `MTK_HAVE_CFG80211_RADIO_IDX`, `MTK_HAVE_CFG80211_COOKIE_VALUE`, `MTK_HAVE_NDO_SIOCDEVPRIVATE`, and `MTK_CFG80211_CH_SWITCH_NOTIFY_ARGS`.
+  - Added `mtk_cfg80211_ch_switch_notify()` inline helper matching real argument counts across LTS series (`5.4–5.15`: 2 args, `6.0–6.2`: 3 args, `6.3–6.8`: 4 args, `>= 6.9`: 3 args).
+
+### Changed
+- **Unified `cfg80211` Callback Guards (`os/linux/gl_cfg80211.c`, `os/linux/gl_p2p_cfg80211.c`, `os/linux/include/gl_cfg80211.h`, `os/linux/include/gl_p2p_ioctl.h`)**:
+  - Replaced all scattered `#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 17, 0))` checks with `MTK_HAVE_CFG80211_WDEV_CALLBACKS`.
+  - Guarded `mtk_p2p_cfg80211_set_wiphy_params`, `mtk_p2p_cfg80211_set_txpower`, and `mtk_p2p_cfg80211_get_txpower` with `MTK_HAVE_CFG80211_RADIO_IDX`.
+  - Guarded `remain_on_channel` and `mgmt_tx` (STA & P2P) with `MTK_HAVE_CFG80211_COOKIE_VALUE` (`u64 cookie` vs `u64 *cookie`).
+- **Multi-Kernel LTS Compatibility Fixes (`os/linux/gl_kal.c`, `os/linux/gl_p2p_kal.c`, `os/linux/gl_proc.c`, `os/linux/gl_p2p_cfg80211.c`, `mgmt/p2p_func.c`)**:
+  - Guarded `cfg80211_roam_info.links[0]` and `cfg80211_connect_resp_params.links[0]` with `MTK_HAVE_CFG80211_LINKS` (`6.0+`), fixing build errors on Linux `5.4`, `5.10`, and `5.15`.
+  - Switched all procfs operator tables (`gl_kal.c`, `gl_proc.c`) to `MTK_PROC_OPS` (`struct proc_ops` `>= 5.6`, `struct file_operations` `< 5.6`).
+  - Guarded `mtk_p2p_cfg80211_change_beacon` with `MTK_HAVE_CFG80211_AP_UPDATE` (`>= 6.7`), fixing build errors on Linux `6.1` and `6.6`.
+  - Replaced scattered `cfg80211_ch_switch_notify` `#if` blocks in `mgmt/p2p_func.c` with `mtk_cfg80211_ch_switch_notify()`.
+- **Linux 7.2–7.4 Readiness & Structural Cleanups**:
+  - Replaced all 8 `strncpy()` occurrences across `os/linux/include/gl_kal.h` (`kalStrnCpy`), `os/linux/gl_wext.c`, and `common/wlan_lib.c` with `strscpy()` / `strscpy_pad()`.
+  - Migrated `ndo_do_ioctl` to `ndo_siocdevprivate` (`>= 5.15`) via `wlanSiocDevPrivate` / `p2pSiocDevPrivate` wrappers (`os/linux/gl_init.c`, `os/linux/gl_p2p.c`).
+  - Updated `wlanHardStartXmit` and `p2pHardStartXmit` return types from `int` to `netdev_tx_t`.
+  - Removed redundant legacy `mtk_sdio_driver.drv.suspend` / `.resume` assignments in `os/linux/hif/sdio/sdio.c` (keeping `.pm = &mtk_sdio_pm_ops`).
+  - Migrated direct `f_op->read` / `f_op->write` & `f_pos` calls in `os/linux/platform.c` and `os/linux/gl_kal.c` to `kernel_read()` / `kernel_write()`.
+- **Compile Verification (`check-kernel-matrix.sh --repo /root/mt7668-driver`)**:
+  - `PASS` (0 errors): `5.10.276`, `5.15.227`, `6.1.196`, `6.6.166`, `6.12.123`, `6.18.71`.
+  - `5.4.302`: 0 C-compile errors (`wlan_mt7668.o` & `MODPOST` succeeded; linking stopped only because `arch/arm64/kernel/module.lds` is missing from the cached `kheaders/5.4` tree).
+  - `7.3`: `SKIP` (no cached header tree available yet).
+
+### Known Limitations / Pending
+- **`Makefile:28` (`-Wno-incompatible-pointer-types`) belum dicabut**: selama flag ini masih aktif, error mismatch signature callback lain masih bisa tersembunyi diam-diam saat compile.
+- **`set_default_key` (STA & P2P) masih `struct net_device *` + `int link_id`**: di `6.18.71-ophub` saat ini masih berjalan normal, tetapi belum di-guard bila Linux `7.x` mengubah argumennya ke `struct wireless_dev *`.
+
+---
+
 ## [2.0.6] - 2026-12-26
 
 ### Fixed

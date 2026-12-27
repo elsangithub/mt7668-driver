@@ -546,9 +546,6 @@ WLAN_STATUS glRegisterBus(probe_card pfProbe, remove_card pfRemove)
 	mtk_sdio_driver.probe = mtk_sdio_probe;
 	mtk_sdio_driver.remove = mtk_sdio_remove;
 
-	mtk_sdio_driver.drv.suspend = mtk_sdio_suspend;
-	mtk_sdio_driver.drv.resume = mtk_sdio_resume;
-
 	ret = (sdio_register_driver(&mtk_sdio_driver) == 0) ? WLAN_STATUS_SUCCESS : WLAN_STATUS_FAILURE;
 #endif
 

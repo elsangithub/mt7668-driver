@@ -1153,7 +1153,11 @@ kalP2PGCIndicateConnectionStatus(IN P_GLUE_INFO_T prGlueInfo,
 			struct cfg80211_connect_resp_params rConnParams = {0};
 
 			rConnParams.status = u2StatusReason;
+			#if MTK_HAVE_CFG80211_LINKS
 			rConnParams.links[0].bssid = prP2pConnInfo->aucBssid;
+			#else
+			rConnParams.bssid = prP2pConnInfo->aucBssid;
+			#endif
 			rConnParams.req_ie = prP2pConnInfo->aucIEBuf;
 			rConnParams.req_ie_len = prP2pConnInfo->u4BufLength;
 			rConnParams.resp_ie = pucRxIEBuf;

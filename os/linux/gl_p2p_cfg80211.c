@@ -585,7 +585,7 @@ int mtk_p2p_cfg80211_del_iface(struct wiphy *wiphy, struct wireless_dev *wdev)
 	return 0;
 }				/* mtk_p2p_cfg80211_del_iface */
 
-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 17, 0))
+#if MTK_HAVE_CFG80211_WDEV_CALLBACKS
 int mtk_p2p_cfg80211_add_key(struct wiphy *wiphy,
 			     struct wireless_dev *wdev,
 			     int link_id, u8 key_index, bool pairwise, const u8 *mac_addr, struct key_params *params)
@@ -745,7 +745,7 @@ int mtk_p2p_cfg80211_add_key(struct wiphy *wiphy,
 }
 
 int mtk_p2p_cfg80211_get_key(struct wiphy *wiphy,
-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 17, 0))
+#if MTK_HAVE_CFG80211_WDEV_CALLBACKS
 			     struct wireless_dev *wdev,
 #else
 			     struct net_device *ndev,
@@ -767,7 +767,7 @@ int mtk_p2p_cfg80211_get_key(struct wiphy *wiphy,
 	return -EINVAL;
 }
 
-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 17, 0))
+#if MTK_HAVE_CFG80211_WDEV_CALLBACKS
 int mtk_p2p_cfg80211_del_key(struct wiphy *wiphy,
 			     struct wireless_dev *wdev, int link_id, u8 key_index, bool pairwise, const u8 *mac_addr)
 {
@@ -882,7 +882,7 @@ mtk_p2p_cfg80211_set_default_key(struct wiphy *wiphy,
  *         others:  failure
  */
 /*----------------------------------------------------------------------------*/
-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 17, 0))
+#if MTK_HAVE_CFG80211_WDEV_CALLBACKS
 int mtk_p2p_cfg80211_set_mgmt_key(struct wiphy *wiphy, struct wireless_dev *wdev, int link_id, u8 key_index)
 #else
 int mtk_p2p_cfg80211_set_mgmt_key(struct wiphy *wiphy, struct net_device *ndev, int link_id, u8 key_index)
@@ -894,7 +894,7 @@ int mtk_p2p_cfg80211_set_mgmt_key(struct wiphy *wiphy, struct net_device *ndev, 
 }
 
 #if KERNEL_VERSION(3, 16, 0) <= CFG80211_VERSION_CODE
-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 17, 0))
+#if MTK_HAVE_CFG80211_WDEV_CALLBACKS
 int mtk_p2p_cfg80211_get_station(struct wiphy *wiphy, struct wireless_dev *wdev,
 		const u8 *mac, struct station_info *sinfo)
 {
@@ -1143,7 +1143,11 @@ int mtk_p2p_cfg80211_scan(struct wiphy *wiphy, struct cfg80211_scan_request *req
 	return i4RetRslt;
 }				/* mtk_p2p_cfg80211_scan */
 
+#if MTK_HAVE_CFG80211_RADIO_IDX
 int mtk_p2p_cfg80211_set_wiphy_params(struct wiphy *wiphy, int radio_idx, u32 changed)
+#else
+int mtk_p2p_cfg80211_set_wiphy_params(struct wiphy *wiphy, u32 changed)
+#endif
 {
 	INT_32 i4Rslt = -EINVAL;
 	P_GLUE_INFO_T prGlueInfo = NULL;
@@ -1212,8 +1216,13 @@ int mtk_p2p_cfg80211_leave_ibss(struct wiphy *wiphy, struct net_device *dev)
 	return -EINVAL;
 }
 
+#if MTK_HAVE_CFG80211_RADIO_IDX
 int mtk_p2p_cfg80211_set_txpower(struct wiphy *wiphy,
 				 struct wireless_dev *wdev, int radio_idx, enum nl80211_tx_power_setting type, int mbm)
+#else
+int mtk_p2p_cfg80211_set_txpower(struct wiphy *wiphy,
+				 struct wireless_dev *wdev, enum nl80211_tx_power_setting type, int mbm)
+#endif
 {
 	P_GLUE_INFO_T prGlueInfo = NULL;
 
@@ -1226,7 +1235,11 @@ int mtk_p2p_cfg80211_set_txpower(struct wiphy *wiphy,
 	return -EINVAL;
 }
 
+#if MTK_HAVE_CFG80211_RADIO_IDX
 int mtk_p2p_cfg80211_get_txpower(struct wiphy *wiphy, struct wireless_dev *wdev, int radio_idx, unsigned int link_id, int *dbm)
+#else
+int mtk_p2p_cfg80211_get_txpower(struct wiphy *wiphy, struct wireless_dev *wdev, unsigned int link_id, int *dbm)
+#endif
 {
 	P_GLUE_INFO_T prGlueInfo = NULL;
 
@@ -1759,9 +1772,14 @@ struct cfg80211_beacon_data {
 };
 #endif
 
+#if MTK_HAVE_CFG80211_AP_UPDATE
 int mtk_p2p_cfg80211_change_beacon(struct wiphy *wiphy, struct net_device *dev, struct cfg80211_ap_update *params)
 {
-	struct cfg80211_beacon_data *info = &params->beacon;
+	struct cfg80211_beacon_data *info = params ? &params->beacon : NULL;
+#else
+int mtk_p2p_cfg80211_change_beacon(struct wiphy *wiphy, struct net_device *dev, struct cfg80211_beacon_data *info)
+{
+#endif
 	P_GLUE_INFO_T prGlueInfo = (P_GLUE_INFO_T) NULL;
 	INT_32 i4Rslt = -EINVAL;
 	P_MSG_P2P_BEACON_UPDATE_T prP2pBcnUpdateMsg = (P_MSG_P2P_BEACON_UPDATE_T) NULL;
@@ -1962,11 +1980,20 @@ int mtk_p2p_cfg80211_disassoc(struct wiphy *wiphy, struct net_device *dev, struc
 	return -EINVAL;
 }				/* mtk_p2p_cfg80211_disassoc */
 
+#if MTK_HAVE_CFG80211_COOKIE_VALUE
 int mtk_p2p_cfg80211_remain_on_channel(struct wiphy *wiphy,
 				       struct wireless_dev *wdev,
 				       struct ieee80211_channel *chan, unsigned int duration, u64 cookie,
 				       const u8 *rx_addr)
 {
+	u64 u8CookieVal = cookie;
+#else
+int mtk_p2p_cfg80211_remain_on_channel(struct wiphy *wiphy,
+				       struct wireless_dev *wdev,
+				       struct ieee80211_channel *chan, unsigned int duration, u64 *cookie)
+{
+	u64 u8CookieVal = cookie ? *cookie : 0;
+#endif
 	INT_32 i4Rslt = -EINVAL;
 	P_GLUE_INFO_T prGlueInfo = (P_GLUE_INFO_T) NULL;
 	P_MSG_P2P_CHNL_REQUEST_T prMsgChnlReq = (P_MSG_P2P_CHNL_REQUEST_T) NULL;
@@ -1990,10 +2017,10 @@ int mtk_p2p_cfg80211_remain_on_channel(struct wiphy *wiphy,
 			break;
 		}
 
-		DBGLOG(P2P, TRACE, "mtk_p2p_cfg80211_remain_on_channel:%d\n", (INT_32) cookie);
+		DBGLOG(P2P, TRACE, "mtk_p2p_cfg80211_remain_on_channel:%d\n", (INT_32) u8CookieVal);
 
 		prMsgChnlReq->rMsgHdr.eMsgId = MID_MNY_P2P_CHNL_REQ;
-		prMsgChnlReq->u8Cookie = cookie;
+		prMsgChnlReq->u8Cookie = u8CookieVal;
 		prMsgChnlReq->u4Duration = duration;
 		prMsgChnlReq->eChnlReqType = CH_REQ_TYPE_P2P_LISTEN;
 
@@ -2046,11 +2073,21 @@ int mtk_p2p_cfg80211_cancel_remain_on_channel(struct wiphy *wiphy, struct wirele
 	return i4Rslt;
 }				/* mtk_p2p_cfg80211_cancel_remain_on_channel */
 #if KERNEL_VERSION(3, 14, 0) <= CFG80211_VERSION_CODE
+#if MTK_HAVE_CFG80211_COOKIE_VALUE
 int mtk_p2p_cfg80211_mgmt_tx(struct wiphy *wiphy,
 				struct wireless_dev *wdev,
 				struct cfg80211_mgmt_tx_params *params,
 				u64 cookie)
 {
+	u64 u8CookieVal = cookie;
+#else
+int mtk_p2p_cfg80211_mgmt_tx(struct wiphy *wiphy,
+				struct wireless_dev *wdev,
+				struct cfg80211_mgmt_tx_params *params,
+				u64 *cookie)
+{
+	u64 u8CookieVal = cookie ? *cookie : 0;
+#endif
 	P_GLUE_INFO_T prGlueInfo = (P_GLUE_INFO_T) NULL;
 	P_GL_P2P_INFO_T prGlueP2pInfo = (P_GL_P2P_INFO_T) NULL;
 	INT_32 i4Rslt = -EINVAL;
@@ -2124,7 +2161,7 @@ int mtk_p2p_cfg80211_mgmt_tx(struct wiphy *wiphy,
 			break;
 		}
 
-		prMsgTxReq->u8Cookie = cookie;
+		prMsgTxReq->u8Cookie = u8CookieVal;
 		prMsgTxReq->rMsgHdr.eMsgId = MID_MNY_P2P_MGMT_TX;
 		prMsgTxReq->ucBssIdx = ucBssIdx;
 
@@ -2134,7 +2171,7 @@ int mtk_p2p_cfg80211_mgmt_tx(struct wiphy *wiphy,
 
 		kalMemCopy(pucFrameBuf, params->buf, params->len);
 
-		*pu8GlCookie = cookie;
+		*pu8GlCookie = u8CookieVal;
 
 		prMgmtFrame->u2FrameLength = params->len;
 
@@ -2328,7 +2365,7 @@ int mtk_p2p_cfg80211_change_bss(struct wiphy *wiphy, struct net_device *dev, str
 #if KERNEL_VERSION(3, 16, 0) <= CFG80211_VERSION_CODE
 #if KERNEL_VERSION(3, 19, 0) <= CFG80211_VERSION_CODE
 static const u8 bcast_addr[ETH_ALEN] = { 0xff, 0xff, 0xff, 0xff, 0xff, 0xff };
-#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 17, 0))
+#if MTK_HAVE_CFG80211_WDEV_CALLBACKS
 int mtk_p2p_cfg80211_del_station(struct wiphy *wiphy, struct wireless_dev *wdev, struct station_del_parameters *params)
 {
 	struct net_device *dev = wdev->netdev;

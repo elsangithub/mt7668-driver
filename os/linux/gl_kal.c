@@ -1023,7 +1023,7 @@ kalIndicateStatusAndComplete(IN P_GLUE_INFO_T prGlueInfo, IN WLAN_STATUS eStatus
 
 				#if KERNEL_VERSION(4, 14, 0) <= CFG80211_VERSION_CODE
 				memset(&roam_info, 0, sizeof(struct cfg80211_roam_info));
-				#if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 15, 78)
+				#if MTK_HAVE_CFG80211_LINKS
 				roam_info.links[0].channel = prChannel;
 				roam_info.links[0].bssid = arBssid;
 				#else
@@ -1049,7 +1049,11 @@ kalIndicateStatusAndComplete(IN P_GLUE_INFO_T prGlueInfo, IN WLAN_STATUS eStatus
 				struct cfg80211_connect_resp_params rConnParams = {0};
 
 				rConnParams.status = WLAN_STATUS_SUCCESS;
+				#if MTK_HAVE_CFG80211_LINKS
 				rConnParams.links[0].bssid = arBssid;
+				#else
+				rConnParams.bssid = arBssid;
+				#endif
 				rConnParams.req_ie = prGlueInfo->aucReqIe;
 				rConnParams.req_ie_len = prGlueInfo->u4ReqIeLength;
 				rConnParams.resp_ie = prGlueInfo->aucRspIe;
@@ -1220,7 +1224,11 @@ kalIndicateStatusAndComplete(IN P_GLUE_INFO_T prGlueInfo, IN WLAN_STATUS eStatus
 			if (prBssDesc)
 				COPY_MAC_ADDR(arBssid, prBssDesc->aucBSSID);
 			rConnParams.status = WLAN_STATUS_AUTH_TIMEOUT;
+			#if MTK_HAVE_CFG80211_LINKS
 			rConnParams.links[0].bssid = arBssid;
+			#else
+			rConnParams.bssid = arBssid;
+			#endif
 			rConnParams.req_ie = prGlueInfo->aucReqIe;
 			rConnParams.req_ie_len = prGlueInfo->u4ReqIeLength;
 			rConnParams.resp_ie = prGlueInfo->aucRspIe;
@@ -3125,7 +3133,7 @@ static int idme_get_mac_addr(unsigned char *mac_addr, size_t addr_len)
 	old_fs = get_fs();
 	set_fs(KERNEL_DS);
 #endif
-	f->f_op->read(f, buf, IFHWADDRLEN * 2, &f->f_pos);
+	kernel_read(f, buf, IFHWADDRLEN * 2, &f->f_pos);
 	filp_close(f, NULL);
 #ifdef get_fs
 	set_fs(old_fs);
@@ -5012,12 +5020,12 @@ const struct file_operations rMetProcFops = {
 	.write = kalMetWriteProcfs
 };
 #endif
-const struct proc_ops rMetProcCtrlFops = {
-	.proc_write = kalMetCtrlWriteProcfs
+const MTK_PROC_OPS rMetProcCtrlFops = {
+	MTK_PROC_WRITE = kalMetCtrlWriteProcfs
 };
 
-const struct proc_ops rMetProcPortFops = {
-	.proc_write = kalMetPortWriteProcfs
+const MTK_PROC_OPS rMetProcPortFops = {
+	MTK_PROC_WRITE = kalMetPortWriteProcfs
 };
 
 int kalMetInitProcfs(IN P_GLUE_INFO_T prGlueInfo)

@@ -7713,7 +7713,7 @@ WLAN_STATUS wlanCfgParseToFW(PCHAR *args, PCHAR args_size, UCHAR nargs, PCHAR bu
 	}
 
 	cmd_v1.itemStringLength = args_size[ED_STRING_SITE];
-	strncpy(cmd_v1.itemString, args[ED_STRING_SITE],  cmd_v1.itemStringLength);
+	strscpy_pad(cmd_v1.itemString, args[ED_STRING_SITE], min_t(size_t, cmd_v1.itemStringLength + 1, sizeof(cmd_v1.itemString)));
 	DBGLOG(INIT, INFO, "itemString:");
 	for (i = 0; i <  cmd_v1.itemStringLength; i++)
 		DBGLOG(INIT, INFO, "%c", cmd_v1.itemString[i]);
@@ -7763,7 +7763,7 @@ WLAN_STATUS wlanCfgParseToFW(PCHAR *args, PCHAR args_size, UCHAR nargs, PCHAR bu
 		cmd_v1.itemValueLength = bufferindex;
 	} else if (cmd_v1.itemType == ITEM_TYPE_STR) {
 		cmd_v1.itemValueLength = args_size[ED_VALUE_SITE];
-		strncpy(cmd_v1.itemValue, args[ED_VALUE_SITE], cmd_v1.itemValueLength);
+		strscpy_pad(cmd_v1.itemValue, args[ED_VALUE_SITE], min_t(size_t, cmd_v1.itemValueLength + 1, sizeof(cmd_v1.itemValue)));
 	}
 
 	DBGLOG(INIT, INFO, "Length = %d itemValue:", cmd_v1.itemValueLength);

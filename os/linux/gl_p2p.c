@@ -387,7 +387,7 @@ static struct net_device_stats *p2pGetStats(IN struct net_device *prDev);
 
 static void p2pSetMulticastList(IN struct net_device *prDev);
 
-static int p2pHardStartXmit(IN struct sk_buff *prSkb, IN struct net_device *prDev);
+static netdev_tx_t p2pHardStartXmit(IN struct sk_buff *prSkb, IN struct net_device *prDev);
 
 static int p2pSetMACAddress(IN struct net_device *prDev, void *addr);
 
@@ -424,13 +424,24 @@ static void p2pUninit(IN struct net_device *prDev)
 {
 }				/* end of p2pUninit() */
 
+#if MTK_HAVE_NDO_SIOCDEVPRIVATE
+static int p2pSiocDevPrivate(struct net_device *prDev, struct ifreq *prIfReq, void __user *data, int i4Cmd)
+{
+	return p2pDoIOCTL(prDev, prIfReq, i4Cmd);
+}
+#endif
+
 const struct net_device_ops p2p_netdev_ops = {
 	.ndo_open = p2pOpen,
 	.ndo_stop = p2pStop,
 	.ndo_set_mac_address = p2pSetMACAddress,
 	.ndo_set_rx_mode = p2pSetMulticastList,
 	.ndo_get_stats = p2pGetStats,
+#if MTK_HAVE_NDO_SIOCDEVPRIVATE
+	.ndo_siocdevprivate = p2pSiocDevPrivate,
+#else
 	.ndo_do_ioctl = p2pDoIOCTL,
+#endif
 	.ndo_start_xmit = p2pHardStartXmit,
 	/* .ndo_select_queue       = p2pSelectQueue, */
 	.ndo_select_queue = wlanSelectQueue,
@@ -1537,7 +1548,7 @@ void mtk_p2p_wext_set_Multicastlist(P_GLUE_INFO_T prGlueInfo)
  * * \retval NETDEV_TX_BUSY - on failure, packet will be discarded by upper layer.
  */
 /*----------------------------------------------------------------------------*/
-int p2pHardStartXmit(IN struct sk_buff *prSkb, IN struct net_device *prDev)
+netdev_tx_t p2pHardStartXmit(IN struct sk_buff *prSkb, IN struct net_device *prDev)
 {
 	P_NETDEV_PRIVATE_GLUE_INFO prNetDevPrivate = (P_NETDEV_PRIVATE_GLUE_INFO) NULL;
 	P_GLUE_INFO_T prGlueInfo = NULL;

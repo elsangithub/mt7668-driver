@@ -9,6 +9,7 @@ Module.symvers
 .tmp_versions/
 *.deb
 EXPERIMENTAL_LOG.md
+CHANGELOG.id.md
 dtb/amlogic/meson-g12a-b860h-v5-dtb-v1.0.3/
 dtb/amlogic/vendor-android9-stock/
 mtk-network-tune.sh

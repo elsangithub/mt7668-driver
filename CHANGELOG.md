@@ -30,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Updated `wlanHardStartXmit` and `p2pHardStartXmit` return types from `int` to `netdev_tx_t`.
   - Removed redundant legacy `mtk_sdio_driver.drv.suspend` / `.resume` assignments in `os/linux/hif/sdio/sdio.c` (keeping `.pm = &mtk_sdio_pm_ops`).
   - Migrated direct `f_op->read` / `f_op->write` & `f_pos` calls in `os/linux/platform.c` and `os/linux/gl_kal.c` to `kernel_read()` / `kernel_write()`.
+  - Changed DKMS parallel build flag in `dkms.conf` from `-j$(nproc)` to `-j3` to reduce CPU/RAM load during on-device builds.
 - **Removed `-Wno-incompatible-pointer-types` (`Makefile`) & Fixed All Exposed ABI Mismatches (`os/linux/include/gl_compat.h`, `os/linux/gl_cfg80211.c`, `os/linux/gl_p2p_cfg80211.c`, `os/linux/include/gl_cfg80211.h`, `os/linux/include/gl_p2p_ioctl.h`)**:
   - Removed `-Wno-incompatible-pointer-types` from `Makefile` so future callback signature mismatches fail fast at compile time instead of being silently masked.
   - Added `MTK_HAVE_CFG80211_KEY_TYPE` (`add_key`, `get_key`, `del_key`: `enum nl80211_key_type` vs `bool pairwise` on `6.17+`/backport).

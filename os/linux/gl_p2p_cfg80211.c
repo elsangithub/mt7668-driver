@@ -2046,7 +2046,7 @@ int mtk_p2p_cfg80211_remain_on_channel(struct wiphy *wiphy,
 				       struct wireless_dev *wdev,
 				       struct ieee80211_channel *chan, unsigned int duration, u64 *cookie)
 {
-	u64 u8CookieVal = cookie ? *cookie : 0;
+	u64 u8CookieVal = 0;
 #endif
 	INT_32 i4Rslt = -EINVAL;
 	P_GLUE_INFO_T prGlueInfo = (P_GLUE_INFO_T) NULL;
@@ -2062,6 +2062,15 @@ int mtk_p2p_cfg80211_remain_on_channel(struct wiphy *wiphy,
 		}
 
 		prGlueInfo = *((P_GLUE_INFO_T *) wiphy_priv(wiphy));
+
+#if !MTK_HAVE_CFG80211_COOKIE_VALUE
+		if (prGlueInfo->prP2PDevInfo)
+			u8CookieVal = prGlueInfo->prP2PDevInfo->u8Cookie++;
+		else
+			u8CookieVal = prGlueInfo->u8Cookie++;
+		if (cookie)
+			*cookie = u8CookieVal;
+#endif
 
 		prMsgChnlReq = cnmMemAlloc(prGlueInfo->prAdapter, RAM_TYPE_MSG, sizeof(MSG_P2P_CHNL_REQUEST_T));
 
@@ -2140,7 +2149,7 @@ int mtk_p2p_cfg80211_mgmt_tx(struct wiphy *wiphy,
 				struct cfg80211_mgmt_tx_params *params,
 				u64 *cookie)
 {
-	u64 u8CookieVal = cookie ? *cookie : 0;
+	u64 u8CookieVal = 0;
 #endif
 	P_GLUE_INFO_T prGlueInfo = (P_GLUE_INFO_T) NULL;
 	P_GL_P2P_INFO_T prGlueP2pInfo = (P_GL_P2P_INFO_T) NULL;
@@ -2174,7 +2183,16 @@ int mtk_p2p_cfg80211_mgmt_tx(struct wiphy *wiphy,
 				break;
 			}
 		}
+#if MTK_HAVE_CFG80211_COOKIE_VALUE
 		/* cookie is pre-assigned by cfg80211 */
+#else
+		if (prGlueInfo->prP2PDevInfo)
+			u8CookieVal = prGlueInfo->prP2PDevInfo->u8Cookie++;
+		else
+			u8CookieVal = prGlueInfo->u8Cookie++;
+		if (cookie)
+			*cookie = u8CookieVal;
+#endif
 
 		/* Channel & Channel Type & Wait time are ignored. */
 		prMsgTxReq = cnmMemAlloc(prGlueInfo->prAdapter, RAM_TYPE_MSG, sizeof(MSG_P2P_MGMT_TX_REQUEST_T));

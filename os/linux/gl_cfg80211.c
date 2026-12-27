@@ -1741,7 +1741,7 @@ int mtk_cfg80211_remain_on_channel(struct wiphy *wiphy,
 				   struct wireless_dev *wdev,
 				   struct ieee80211_channel *chan, unsigned int duration, u64 *cookie)
 {
-	u64 u8CookieVal = cookie ? *cookie : 0;
+	u64 u8CookieVal = 0;
 #endif
 	P_GLUE_INFO_T prGlueInfo = NULL;
 	INT_32 i4Rslt = -EINVAL;
@@ -1756,6 +1756,12 @@ int mtk_cfg80211_remain_on_channel(struct wiphy *wiphy,
 
 		prGlueInfo = (P_GLUE_INFO_T) wiphy_priv(wiphy);
 		ASSERT(prGlueInfo);
+
+#if !MTK_HAVE_CFG80211_COOKIE_VALUE
+		u8CookieVal = prGlueInfo->u8Cookie++;
+		if (cookie)
+			*cookie = u8CookieVal;
+#endif
 
 #if 1
 		DBGLOG(INIT, INFO, "--> %s()\n", __func__);
@@ -1868,7 +1874,7 @@ int mtk_cfg80211_mgmt_tx(struct wiphy *wiphy,
 			struct cfg80211_mgmt_tx_params *params,
 			u64 *cookie)
 {
-	u64 u8CookieVal = cookie ? *cookie : 0;
+	u64 u8CookieVal = 0;
 #endif
 	P_GLUE_INFO_T prGlueInfo = NULL;
 	INT_32 i4Rslt = -EINVAL;
@@ -1882,6 +1888,12 @@ int mtk_cfg80211_mgmt_tx(struct wiphy *wiphy,
 
 		prGlueInfo = (P_GLUE_INFO_T) wiphy_priv(wiphy);
 		ASSERT(prGlueInfo);
+
+#if !MTK_HAVE_CFG80211_COOKIE_VALUE
+		u8CookieVal = prGlueInfo->u8Cookie++;
+		if (cookie)
+			*cookie = u8CookieVal;
+#endif
 
 		/* Channel & Channel Type & Wait time are ignored. */
 		prMsgTxReq = cnmMemAlloc(prGlueInfo->prAdapter, RAM_TYPE_MSG, sizeof(MSG_MGMT_TX_REQUEST_T));

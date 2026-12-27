@@ -18,7 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Unified `cfg80211` Callback Guards (`os/linux/gl_cfg80211.c`, `os/linux/gl_p2p_cfg80211.c`, `os/linux/include/gl_cfg80211.h`, `os/linux/include/gl_p2p_ioctl.h`)**:
   - Replaced all scattered `#if (LINUX_VERSION_CODE >= KERNEL_VERSION(6, 17, 0))` checks with `MTK_HAVE_CFG80211_WDEV_CALLBACKS`.
   - Guarded `mtk_p2p_cfg80211_set_wiphy_params`, `mtk_p2p_cfg80211_set_txpower`, and `mtk_p2p_cfg80211_get_txpower` with `MTK_HAVE_CFG80211_RADIO_IDX`.
-  - Guarded `remain_on_channel` and `mgmt_tx` (STA & P2P) with `MTK_HAVE_CFG80211_COOKIE_VALUE` (`u64 cookie` vs `u64 *cookie`).
+  - Guarded `remain_on_channel` and `mgmt_tx` (STA & P2P) with `MTK_HAVE_CFG80211_COOKIE_VALUE` (`u64 cookie` by value on `6.17+`/backport preserves kernel-supplied cookie; legacy `u64 *cookie` on `<= 6.16` assigns `*cookie = prGlueInfo->u8Cookie++` / `prGlueP2pDevInfo->u8Cookie++` matching `mt7663-driver` commit `0de2d72`).
 - **Multi-Kernel LTS Compatibility Fixes (`os/linux/gl_kal.c`, `os/linux/gl_p2p_kal.c`, `os/linux/gl_proc.c`, `os/linux/gl_p2p_cfg80211.c`, `mgmt/p2p_func.c`)**:
   - Guarded `cfg80211_roam_info.links[0]` and `cfg80211_connect_resp_params.links[0]` with `MTK_HAVE_CFG80211_LINKS` (`6.0+`), fixing build errors on Linux `5.4`, `5.10`, and `5.15`.
   - Switched all procfs operator tables (`gl_kal.c`, `gl_proc.c`) to `MTK_PROC_OPS` (`struct proc_ops` `>= 5.6`, `struct file_operations` `< 5.6`).

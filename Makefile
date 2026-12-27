@@ -25,7 +25,6 @@ ccflags-y += -UMT6620 -UMT6628 -UMT5931 -UMT6630
 # class of diagnostics, so do the same instead of churning the code.
 ccflags-y += -Wno-missing-prototypes
 ccflags-y += -Wno-missing-declarations
-ccflags-y += -Wno-incompatible-pointer-types
 
 # The vendor code includes a few bare libc headers (e.g. <stddef.h>).
 # Since v6.12-ish the kernel no longer adds the compiler's own include

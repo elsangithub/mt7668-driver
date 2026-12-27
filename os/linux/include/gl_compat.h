@@ -88,6 +88,33 @@
 #endif
 #endif
 
+/* add_key / get_key / del_key take enum nl80211_key_type instead of bool pairwise */
+#ifndef MTK_HAVE_CFG80211_KEY_TYPE
+#if MTK_CFG80211_VER >= KERNEL_VERSION(6, 17, 0)
+#define MTK_HAVE_CFG80211_KEY_TYPE 1
+#else
+#define MTK_HAVE_CFG80211_KEY_TYPE 0
+#endif
+#endif
+
+/* start_radar_detection takes int link_id starting in Linux 6.12 */
+#ifndef MTK_HAVE_CFG80211_RADAR_LINK_ID
+#if MTK_CFG80211_VER >= KERNEL_VERSION(6, 12, 0)
+#define MTK_HAVE_CFG80211_RADAR_LINK_ID 1
+#else
+#define MTK_HAVE_CFG80211_RADAR_LINK_ID 0
+#endif
+#endif
+
+/* get_tx_power takes unsigned int link_id (6.17+/backport) */
+#ifndef MTK_HAVE_CFG80211_TXPOWER_LINK_ID
+#if MTK_CFG80211_VER >= KERNEL_VERSION(6, 17, 0)
+#define MTK_HAVE_CFG80211_TXPOWER_LINK_ID 1
+#else
+#define MTK_HAVE_CFG80211_TXPOWER_LINK_ID 0
+#endif
+#endif
+
 /* netdev_ops: ndo_siocdevprivate split from ndo_do_ioctl in Linux 5.15 */
 #ifndef MTK_HAVE_NDO_SIOCDEVPRIVATE
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 15, 0)

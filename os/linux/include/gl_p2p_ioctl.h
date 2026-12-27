@@ -365,7 +365,16 @@ mtk_p2p_cfg80211_add_key(struct wiphy *wiphy,
 #else
 			 struct net_device *ndev,
 #endif
-			 int link_id, u8 key_index, bool pairwise, const u8 *mac_addr, struct key_params *params);
+#if MTK_HAVE_CFG80211_LINKS
+			 int link_id,
+#endif
+			 u8 key_index,
+#if MTK_HAVE_CFG80211_KEY_TYPE
+			 enum nl80211_key_type key_type,
+#else
+			 bool pairwise,
+#endif
+			 const u8 *mac_addr, struct key_params *params);
 
 int
 mtk_p2p_cfg80211_get_key(struct wiphy *wiphy,
@@ -374,28 +383,56 @@ mtk_p2p_cfg80211_get_key(struct wiphy *wiphy,
 #else
 			 struct net_device *ndev,
 #endif
+#if MTK_HAVE_CFG80211_LINKS
 			 int link_id,
+#endif
 			 u8 key_index,
+#if MTK_HAVE_CFG80211_KEY_TYPE
+			 enum nl80211_key_type key_type,
+#else
 			 bool pairwise,
+#endif
 			 const u8 *mac_addr, void *cookie, void (*callback) (void *cookie, struct key_params *));
 
 int
 mtk_p2p_cfg80211_del_key(struct wiphy *wiphy,
 #if MTK_HAVE_CFG80211_WDEV_CALLBACKS
-			 struct wireless_dev *wdev, int link_id, u8 key_index, bool pairwise, const u8 *mac_addr);
+			 struct wireless_dev *wdev,
 #else
-			 struct net_device *ndev, int link_id, u8 key_index, bool pairwise, const u8 *mac_addr);
+			 struct net_device *ndev,
 #endif
+#if MTK_HAVE_CFG80211_LINKS
+			 int link_id,
+#endif
+			 u8 key_index,
+#if MTK_HAVE_CFG80211_KEY_TYPE
+			 enum nl80211_key_type key_type,
+#else
+			 bool pairwise,
+#endif
+			 const u8 *mac_addr);
 
 int
 mtk_p2p_cfg80211_set_default_key(struct wiphy *wiphy,
-				 struct net_device *netdev, int link_id, u8 key_index, bool unicast, bool multicast);
+				 struct net_device *netdev,
+#if MTK_HAVE_CFG80211_LINKS
+				 int link_id,
+#endif
+				 u8 key_index, bool unicast, bool multicast);
 
 int
 #if MTK_HAVE_CFG80211_WDEV_CALLBACKS
-mtk_p2p_cfg80211_set_mgmt_key(struct wiphy *wiphy, struct wireless_dev *wdev, int link_id, u8 key_index);
+mtk_p2p_cfg80211_set_mgmt_key(struct wiphy *wiphy, struct wireless_dev *wdev,
+#if MTK_HAVE_CFG80211_LINKS
+			      int link_id,
+#endif
+			      u8 key_index);
 #else
-mtk_p2p_cfg80211_set_mgmt_key(struct wiphy *wiphy, struct net_device *ndev, int link_id, u8 key_index);
+mtk_p2p_cfg80211_set_mgmt_key(struct wiphy *wiphy, struct net_device *ndev,
+#if MTK_HAVE_CFG80211_LINKS
+			      int link_id,
+#endif
+			      u8 key_index);
 #endif
 
 #if KERNEL_VERSION(3, 16, 0) <= CFG80211_VERSION_CODE
@@ -428,13 +465,19 @@ int mtk_p2p_cfg80211_leave_ibss(struct wiphy *wiphy, struct net_device *dev);
 #if MTK_HAVE_CFG80211_RADIO_IDX
 int mtk_p2p_cfg80211_set_txpower(struct wiphy *wiphy,
 				 struct wireless_dev *wdev, int radio_idx, enum nl80211_tx_power_setting type, int mbm);
-
-int mtk_p2p_cfg80211_get_txpower(struct wiphy *wiphy, struct wireless_dev *wdev, int radio_idx, unsigned int link_id, int *dbm);
 #else
 int mtk_p2p_cfg80211_set_txpower(struct wiphy *wiphy,
 				 struct wireless_dev *wdev, enum nl80211_tx_power_setting type, int mbm);
+#endif
 
-int mtk_p2p_cfg80211_get_txpower(struct wiphy *wiphy, struct wireless_dev *wdev, unsigned int link_id, int *dbm);
+#if MTK_HAVE_CFG80211_TXPOWER_LINK_ID
+int mtk_p2p_cfg80211_get_txpower(struct wiphy *wiphy, struct wireless_dev *wdev,
+#if MTK_HAVE_CFG80211_RADIO_IDX
+				 int radio_idx,
+#endif
+				 unsigned int link_id, int *dbm);
+#else
+int mtk_p2p_cfg80211_get_txpower(struct wiphy *wiphy, struct wireless_dev *wdev, int *dbm);
 #endif
 
 #if MTK_HAVE_CFG80211_COOKIE_VALUE
@@ -458,7 +501,11 @@ int mtk_p2p_cfg80211_set_power_mgmt(struct wiphy *wiphy, struct net_device *dev,
 int mtk_p2p_cfg80211_start_radar_detection(struct wiphy *wiphy,
 						struct net_device *dev,
 						struct cfg80211_chan_def *chandef,
-						unsigned int cac_time_ms, int link_id);
+						unsigned int cac_time_ms
+#if MTK_HAVE_CFG80211_RADAR_LINK_ID
+						, int link_id
+#endif
+						);
 #else
 int mtk_p2p_cfg80211_start_radar_detection(struct wiphy *wiphy,
 						struct net_device *dev,
@@ -517,7 +564,11 @@ int mtk_p2p_cfg80211_del_station(struct wiphy *wiphy, struct net_device *dev, u8
 
 int mtk_p2p_cfg80211_mgmt_tx_cancel_wait(struct wiphy *wiphy, struct wireless_dev *wdev, u64 cookie);
 
-int mtk_p2p_cfg80211_stop_ap(struct wiphy *wiphy, struct net_device *dev, unsigned int link_id);
+int mtk_p2p_cfg80211_stop_ap(struct wiphy *wiphy, struct net_device *dev
+#if MTK_HAVE_CFG80211_LINKS
+			     , unsigned int link_id
+#endif
+			     );
 
 int mtk_p2p_cfg80211_set_channel(struct wiphy *wiphy, struct cfg80211_chan_def *chandef);
 
@@ -527,7 +578,9 @@ void mtk_p2p_cfg80211_mgmt_frame_register(IN struct wiphy *wiphy,
 int
 mtk_p2p_cfg80211_set_bitrate_mask(IN struct wiphy *wiphy,
 				  IN struct net_device *dev,
+#if MTK_HAVE_CFG80211_LINKS
 				  IN unsigned int link_id,
+#endif
 				  IN const u8 *peer, IN const struct cfg80211_bitrate_mask *mask);
 
 #ifdef CONFIG_NL80211_TESTMODE

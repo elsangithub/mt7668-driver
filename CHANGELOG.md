@@ -30,14 +30,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Updated `wlanHardStartXmit` and `p2pHardStartXmit` return types from `int` to `netdev_tx_t`.
   - Removed redundant legacy `mtk_sdio_driver.drv.suspend` / `.resume` assignments in `os/linux/hif/sdio/sdio.c` (keeping `.pm = &mtk_sdio_pm_ops`).
   - Migrated direct `f_op->read` / `f_op->write` & `f_pos` calls in `os/linux/platform.c` and `os/linux/gl_kal.c` to `kernel_read()` / `kernel_write()`.
-- **Compile Verification (`check-kernel-matrix.sh --repo /root/mt7668-driver`)**:
-  - `PASS` (0 errors): `5.10.276`, `5.15.227`, `6.1.196`, `6.6.166`, `6.12.123`, `6.18.71`.
-  - `5.4.302`: 0 C-compile errors (`wlan_mt7668.o` & `MODPOST` succeeded; linking stopped only because `arch/arm64/kernel/module.lds` is missing from the cached `kheaders/5.4` tree).
+- **Removed `-Wno-incompatible-pointer-types` (`Makefile`) & Fixed All Exposed ABI Mismatches (`os/linux/include/gl_compat.h`, `os/linux/gl_cfg80211.c`, `os/linux/gl_p2p_cfg80211.c`, `os/linux/include/gl_cfg80211.h`, `os/linux/include/gl_p2p_ioctl.h`)**:
+  - Removed `-Wno-incompatible-pointer-types` from `Makefile` so future callback signature mismatches fail fast at compile time instead of being silently masked.
+  - Added `MTK_HAVE_CFG80211_KEY_TYPE` (`add_key`, `get_key`, `del_key`: `enum nl80211_key_type` vs `bool pairwise` on `6.17+`/backport).
+  - Guarded `get_station` (STA) with `MTK_HAVE_CFG80211_WDEV_CALLBACKS` (`struct wireless_dev *` + `ndev = wdev ? wdev->netdev : NULL`).
+  - Added `MTK_HAVE_CFG80211_RADAR_LINK_ID` (`start_radar_detection` `int link_id` on `>= 6.12`) and `MTK_HAVE_CFG80211_TXPOWER_LINK_ID` (`get_tx_power` `unsigned int link_id` on `6.17+`/backport).
+  - Guarded `int/unsigned int link_id` with `MTK_HAVE_CFG80211_LINKS` (`>= 6.0`) in `add_key`, `get_key`, `del_key`, `set_default_key`, `set_mgmt_key` (STA & P2P), `tdls_mgmt` (STA), `stop_ap` (P2P), and `set_bitrate_mask` (P2P).
+- **Compile Verification (`check-kernel-matrix.sh --repo /root/mt7668-driver`, strict without `-Wno-incompatible-pointer-types`)**:
+  - `PASS` (0 errors, 0 incompatible-pointer warnings): `5.10.276`, `5.15.227`, `6.1.196`, `6.6.166`, `6.12.123`, `6.18.71`.
+  - `5.4.302`: 0 C-compile errors & 0 incompatible-pointer warnings (`wlan_mt7668.o` & `MODPOST` succeeded; linking stopped only because `arch/arm64/kernel/module.lds` is missing from the cached `kheaders/5.4` tree).
   - `7.3`: `SKIP` (no cached header tree available yet).
 
 ### Known Limitations / Pending
-- **`Makefile:28` (`-Wno-incompatible-pointer-types`) belum dicabut**: selama flag ini masih aktif, error mismatch signature callback lain masih bisa tersembunyi diam-diam saat compile.
-- **`set_default_key` (STA & P2P) masih `struct net_device *` + `int link_id`**: di `6.18.71-ophub` saat ini masih berjalan normal, tetapi belum di-guard bila Linux `7.x` mengubah argumennya ke `struct wireless_dev *`.
+- **`set_default_key` (STA & P2P)** already guards `int link_id` (`>= 6.0`), but still takes `struct net_device *` because all available headers (`5.4`–`6.18.71-ophub`) still use `struct net_device *`. Will be guarded for `struct wireless_dev *` once `7.x` headers are available to verify.
 
 ---
 
